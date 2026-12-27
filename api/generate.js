@@ -13,16 +13,22 @@ export default async function handler(req,res){
   }
 
   if(action==='youtube'){
-    let id = youtubeUrl.match(/(?:v=|\/)([0-9A-Za-z_-]{11})/)?.[1];
-    if(!id) return res.status(400).json({error:'رابط غالط'});
-    try{
+  let id = youtubeUrl.match(/(?:v=|\/)([0-9A-Za-z_-]{11})/)?.[1];
+  if(!id) return res.status(400).json({error:'رابط غالط'});
+  try{
+    const r = await fetch(`https://yt.lemnoslife.com/noKey/transcript?videoId=${id}`);
+    const d = await r.json();
+    let transcript = '';
+    if(d && d.transcript) transcript = d.transcript.map(t=>t.text).join(' ').slice(0,3000);
+    if(!transcript) {
       const tr = await fetch(`https://www.youtube.com/api/timedtext?v=${id}&lang=ar`);
       const xml = await tr.text();
-      let transcript = xml.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,3000);
-      if(transcript.length<20) transcript = 'فيديو يوتيوب '+id+' - '+ (titleHint||'');
-      return res.status(200).json({success:true, videoId:id, transcript});
-    }catch(e){ return res.status(500).json({error:e.message}); }
-  }
+      transcript = xml.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,3000);
+    }
+    if(!transcript || transcript.length<20) transcript = 'فيديو يوتيوب '+id+' - لم نجد نص، جرب فيديو آخر فيه ترجمة';
+    return res.status(200).json({success:true, videoId:id, transcript});
+  }catch(e){ return res.status(500).json({error:e.message}); }
+}
 
   if(action==='translate'){
     if(!key) return res.status(200).json({demo:true, translated:'حط VEO_KEY فـ Vercel باش تخدم الترجمة'});
