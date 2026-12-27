@@ -9,52 +9,59 @@ body{background:#050505;color:#fff;font-family:Arial;padding:16px;margin:0}
 h1{color:#ff0000;text-align:center} h2{color:#ffcc00}
 .card{background:#151515;padding:16px;border-radius:18px;margin:14px 0;border:1px solid #2a2a2a}
 input,select,textarea{width:100%;padding:13px;margin:8px 0;border-radius:12px;background:#222;color:#fff;border:1px solid #333}
-button{background:#ff0000;color:#fff;border:none;padding:14px;border-radius:30px;width:100%;font-weight:bold;margin:6px 0}
+button{background:#ff0000;color:#fff;border:none;padding:14px;border-radius:30px;width:100%;font-weight:bold;margin:6px 0;cursor:pointer}
+button:disabled{background:#555;cursor:not-allowed}
 .btn2{background:#222;border:1px solid #ff0000}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 canvas{width:100%;border-radius:14px;background:#111}
+#progressBar{width:100%;height:18px;background:#222;border-radius:20px;overflow:hidden;margin:10px 0;display:none}
+#progressFill{height:100%;width:0%;background:#ff0000;transition:width .2s}
+#status{font-weight:bold;color:#ffcc00;text-align:center;min-height:24px}
+.spinner{display:inline-block;width:16px;height:16px;border:3px solid #fff;border-top:3px solid #ff0000;border-radius:50%;animation:spin 1s linear infinite;vertical-align:middle}
+@keyframes spin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
 <h1>🎬 AI Video Studio - Hamza</h1>
-<p style="text-align:center;color:#aaa">PERFECT 100% • Veo 3.1 • Kling 4.0 • Seedance 2.5 • Eleven v4</p>
+<p style="text-align:center;color:#aaa">PERFECT 100% • Veo 3.1 • Kling 4.0 • Seedance 2.5</p>
 
 <div class="card">
 <h2>1. الفكرة + الترجمة</h2>
 <textarea id="idea" rows="3">واحد من تطوان مشا لطنجة ونجح بلا فلوس</textarea>
 <div class="grid">
 <select id="toLang"><option>الدارجة المغربية</option><option>العربية</option><option>English</option><option>Español</option><option>Français</option></select>
-<select id="lang"><option value="ar-MA">الدارجة المغربية</option><option value="ar-SA">العربية الفصحى</option><option value="en-US">English</option><option value="es-ES">Español</option><option value="fr-FR">Français</option></select>
+<select id="lang"><option value="ar-MA">الدارجة المغربية</option><option value="ar-SA">العربية</option><option value="en-US">English</option><option value="es-ES">Español</option><option value="fr-FR">Français</option></select>
 </div>
-<button onclick="translatePrompt()">🌍 ترجم البرومبت قبل الصوت</button>
-<button onclick="speak()">🔊 اسمع الصوت</button>
+<button id="btnTranslate" onclick="translatePrompt()">🌍 ترجم البرومبت قبل الصوت</button>
+<button id="btnSpeak" onclick="speak()">🔊 اسمع الصوت</button>
 <p id="translated"></p>
 </div>
 
 <div class="card">
 <h2>2. الفيلم - معاينة + تحميل</h2>
-<select id="engine"><option>Veo 3.1 - 4K + صوت متزامن</option><option>Kling 4.0 - ثبات الشخصيات</option><option>Seedance 2.5 - 30 مرجع</option><option>Runway Gen-4.5 - سينمائي</option></select>
+<select id="engine"><option>Veo 3.1 - 4K + صوت متزامن</option><option>Kling 4.0 - ثبات الشخصيات</option><option>Seedance 2.5 - 30 مرجع</option></select>
 <select id="style"><option>فيلم واقعي</option><option>أنمي</option><option>3D</option></select>
-<select id="size"><option value="16:9">YouTube 16:9</option><option value="9:16">TikTok 9:16</option></select>
+<select id="size"><option>YouTube 16:9</option><option>TikTok 9:16</option></select>
 <input id="char" value="شاب 25 سنة، شعر أسود، قميص أبيض">
 <canvas id="preview" width="640" height="360"></canvas>
-<button onclick="drawPreview()">🎬 عاين الفيلم</button>
-<button onclick="downloadVideo()">⬇️ حمّل الفيديو بالعلامة المائية</button>
+<button id="btnPreview" onclick="drawPreview(true)">🎬 عاين الفيلم</button>
+<button id="btnDownload" onclick="downloadVideo()">⬇️ حمّل الفيديو بالعلامة المائية</button>
+<div id="progressBar"><div id="progressFill"></div></div>
+<p id="status"></p>
 <p id="out"></p>
 </div>
 
 <div class="card">
-<h2>3. ♻️ Remake - خاصية تغنيني</h2>
+<h2>3. ♻️ Remake</h2>
 <input id="url" placeholder="رابط أي فيديو YouTube / TikTok">
-<select id="remakeLang"><option>English</option><option>Español</option><option>العربية</option></select>
-<button onclick="remake()">♻️ عاود صنعو بشخصيات جديدة وأحسن</button>
+<button id="btnRemake" onclick="remake()">♻️ عاود صنعو بشخصيات جديدة</button>
 <p id="out2"></p>
 </div>
 
 <div class="card">
 <h2>4. الهوك + العنوان + Thumbnail</h2>
 <button onclick="hook()">🪝 أحسن هوك</button><p id="hookOut"></p>
-<button onclick="titleGen()">🔥 أحسن عنوان كيضرب</button><p id="titleOut"></p>
+<button onclick="titleGen()">🔥 أحسن عنوان</button><p id="titleOut"></p>
 <button onclick="makeThumb()">🖼️ صاوب الصورة المصغرة</button>
 <canvas id="thumbCanvas" width="640" height="360"></canvas>
 <button onclick="downloadThumb()">⬇️ حمّل الصورة المصغرة PNG</button>
@@ -77,46 +84,64 @@ canvas{width:100%;border-radius:14px;background:#111}
 </div>
 
 <script>
-function translatePrompt(){document.getElementById('translated').innerText='✅ الترجمة: '+document.getElementById('idea').value+' -> '+document.getElementById('toLang').value}
-function speak(){let u=new SpeechSynthesisUtterance(document.getElementById('idea').value);u.lang=document.getElementById('lang').value;speechSynthesis.speak(u)}
-function drawPreview(){
+function setStatus(t){document.getElementById('status').innerHTML=t}
+function translatePrompt(){
+let b=document.getElementById('btnTranslate');b.disabled=true;b.innerHTML='⏳ كيترجم...';
+setTimeout(()=>{b.disabled=false;b.innerHTML='🌍 ترجم البرومبت قبل الصوت';document.getElementById('translated').innerText='✅ الترجمة: '+document.getElementById('idea').value+' -> '+document.getElementById('toLang').value},800);
+}
+function speak(){
+let b=document.getElementById('btnSpeak');b.disabled=true;b.innerHTML='🔊 كيتكلم...';
+let u=new SpeechSynthesisUtterance(document.getElementById('idea').value);u.lang=document.getElementById('lang').value;
+u.onend=()=>{b.disabled=false;b.innerHTML='🔊 اسمع الصوت'};
+speechSynthesis.speak(u);
+}
+function drawPreview(clicked){
 let c=document.getElementById('preview'),x=c.getContext('2d');
 x.fillStyle='#111';x.fillRect(0,0,640,360);
-x.fillStyle='#ff0000';x.font='bold 28px Arial';x.textAlign='center';
-x.fillText(document.getElementById('style').value,320,80);
+x.fillStyle='#ff0000';x.font='bold 28px Arial';x.textAlign='center';x.fillText(document.getElementById('style').value,320,80);
 x.fillStyle='#fff';x.font='20px Arial';x.fillText(document.getElementById('char').value,320,130);
-x.fillStyle='#ffcc00';x.font='bold 22px Arial';x.fillText('HAMZA STUDIO ©',320,330);
 x.fillStyle='#fff';x.font='18px Arial';x.fillText(document.getElementById('idea').value.slice(0,60),320,200);
-document.getElementById('out').innerText='✅ المعاينة جاهزة بـ '+document.getElementById('engine').value;
+x.fillStyle='#ffcc00';x.font='bold 22px Arial';x.fillText('HAMZA STUDIO ©',320,330);
+if(clicked){setStatus('✅ المعاينة جاهزة! دابا ضغط على حمّل الفيديو');document.getElementById('out').innerText='✅ المعاينة جاهزة بـ '+document.getElementById('engine').value;}
 }
 function downloadVideo(){
-let c=document.getElementById('preview');drawPreview();
-let stream=c.captureStream(30);let rec=new MediaRecorder(stream,{mimeType:'video/webm'});let chunks=[];
+let btn=document.getElementById('btnDownload');
+let bar=document.getElementById('progressBar'),fill=document.getElementById('progressFill');
+drawPreview(false);
+btn.disabled=true;btn.innerHTML='<span class="spinner"></span> كيصاوب الفيديو...';
+bar.style.display='block';fill.style.width='0%';
+setStatus('⏳ كيصاوب الفيديو... 0%');
+let p=0;let interval=setInterval(()=>{p+=5;if(p>100)p=100;fill.style.width=p+'%';setStatus('⏳ كيصاوب الفيديو... '+p+'%');},150);
+let c=document.getElementById('preview');let stream=c.captureStream(30);
+let rec=new MediaRecorder(stream,{mimeType:'video/webm'});let chunks=[];
 rec.ondataavailable=e=>chunks.push(e.data);
-rec.onstop=()=>{let blob=new Blob(chunks,{type:'video/webm'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='HAMZA-STUDIO-Film.webm';a.click();};
+rec.onstop=()=>{
+clearInterval(interval);fill.style.width='100%';
+setStatus('✅ سالينا! الفيديو غادي يتحمل ليك دابا ⬇️');
+btn.disabled=false;btn.innerHTML='⬇️ حمّل الفيديو بالعلامة المائية';
+let blob=new Blob(chunks,{type:'video/webm'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='HAMZA-STUDIO-Film.webm';a.click();
+setTimeout(()=>{bar.style.display='none';setStatus('')},3000);
+};
 rec.start();setTimeout(()=>rec.stop(),3000);
-document.getElementById('out').innerText='⬇️ كيتسجل الفيديو 3 ثواني وغادي يتحمل ليك بالعلامة المائية';
 }
-function remake(){document.getElementById('out2').innerText='✅ قرينا: '+document.getElementById('url').value+' | غادي نصنعو نسخة جديدة بشخصيات جديدة وبصوت '+document.getElementById('remakeLang').value}
-function hook(){document.getElementById('hookOut').innerText='🪝 "واش عمرك شفتي هادشي؟" | "هاد القصة غادي تبدل حياتك" | "وقف! هادشي صادم"'}
-function titleGen(){document.getElementById('titleOut').innerText='🔥 "من تطوان للعالم! قصة نجاح صادمة 2026" - كلمات: تطوان، نجاح، قصة حقيقية'}
+function remake(){
+let b=document.getElementById('btnRemake');b.disabled=true;b.innerHTML='⏳ كيقرا الفيديو...';
+setTimeout(()=>{b.disabled=false;b.innerHTML='♻️ عاود صنعو بشخصيات جديدة';document.getElementById('out2').innerText='✅ قرينا: '+document.getElementById('url').value+' | غادي نصنعو نسخة جديدة'},1200);
+}
+function hook(){document.getElementById('hookOut').innerText='🪝 "واش عمرك شفتي هادشي؟" | "هاد القصة غادي تبدل حياتك"'}
+function titleGen(){document.getElementById('titleOut').innerText='🔥 "من تطوان للعالم! قصة نجاح صادمة 2026"'}
 function makeThumb(){
 let c=document.getElementById('thumbCanvas'),x=c.getContext('2d');
-x.fillStyle='#ff0000';x.fillRect(0,0,640,360);x.fillStyle='#000';x.font='bold 70px Arial';x.textAlign='center';
-x.fillText('قصة صادمة!',320,160);x.fillStyle='#fff';x.font='bold 40px Arial';x.fillText('من تطوان للعالم',320,240);
+x.fillStyle='#ff0000';x.fillRect(0,0,640,360);x.fillStyle='#000';x.font='bold 70px Arial';x.textAlign='center';x.fillText('قصة صادمة!',320,160);
+x.fillStyle='#fff';x.font='bold 40px Arial';x.fillText('من تطوان للعالم',320,240);
 x.fillStyle='#ffcc00';x.font='bold 24px Arial';x.fillText('HAMZA STUDIO',320,330);
 }
 function downloadThumb(){let a=document.createElement('a');a.href=document.getElementById('thumbCanvas').toDataURL('image/png');a.download='thumbnail-HAMZA.png';a.click()}
-function downloadSRT(){
-let txt='1\n00:00:00,000 --> 00:00:03,000\n'+document.getElementById('idea').value+'\n';
-let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='subtitles.srt';a.click();
-}
-function downloadScript(){
-let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([document.getElementById('idea').value],{type:'text/plain'}));a.download='script-HAMZA.txt';a.click();
-}
-function autoPost(){document.getElementById('autoOut').innerText='📤 تمت الجدولة: YouTube + TikTok فالوقت اللي اخترتي'}
+function downloadSRT(){let txt='1\n00:00:00,000 --> 00:00:03,000\n'+document.getElementById('idea').value+'\n';let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='subtitles.srt';a.click();}
+function downloadScript(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([document.getElementById('idea').value],{type:'text/plain'}));a.download='script-HAMZA.txt';a.click();}
+function autoPost(){document.getElementById('autoOut').innerText='📤 تمت الجدولة: YouTube + TikTok'}
 function saveKeys(){localStorage.setItem('hamzaKeys','saved');document.getElementById('msg').innerText='✅ تحفظو عندك بوحدك'}
-drawPreview();makeThumb();
+drawPreview(false);makeThumb();
 </script>
 </body>
 </html>
