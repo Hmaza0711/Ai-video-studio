@@ -1,59 +1,59 @@
-export default async function handler(req,res){
-  if(req.method!=='POST') return res.status(405).json({error:'Method not allowed'});
-  const {action, youtubeUrl, text, targetLang, titleHint} = req.body;
-  const key = process.env.VEO_KEY;
+export default async function handler(req, res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  if (req.method === 'OPTIONS') return res.status(200).end();
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  async function gemini(prompt){
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${key}`,{
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({contents:[{parts:[{text:prompt}]}]})
-    });
-    const d = await r.json();
-    return d?.candidates?.[0]?.content?.parts?.[0]?.text || JSON.stringify(d);
-  }
+  const { action, youtubeUrl, text, targetLang, clientKey } = req.body || {};
+  const key = clientKey || process.env.VEO_KEY || process.env.GEMINI_KEY;
 
-  if(action==='youtube'){
-  let id = youtubeUrl.match(/(?:v=|\/)([0-9A-Za-z_-]{11})/)?.[1];
-  if(!id) return res.status(400).json({error:'رابط غالط'});
-  try{
-    const headers = {'User-Agent':'Mozilla/5.0'};
-    const listRes = await fetch(`https://www.youtube.com/api/timedtext?v=${id}&type=list`, {headers});
-    const listXml = await listRes.text();
-    let lang = 'ar';
-    if(listXml.includes('lang_code="en"')) lang='en';
-    if(listXml.includes('lang_code="ar"')) lang='ar';
-    const trackRes = await fetch(`https://www.youtube.com/api/timedtext?v=${id}&lang=${lang}&fmt=json3`, {headers});
-    const trackData = await trackRes.json();
-    let transcript = '';
-    if(trackData && trackData.events){
-      transcript = trackData.events.map(e=> e.segs ? e.segs.map(s=>s.utf8).join('') : '').join(' ').replace(/\s+/g,' ').slice(0,3000);
+  async function callGemini(prompt) {
+    if (!key) throw new Error('مفتاح Google غير موجود، حط المفتاح فالتطبيق الفوق واضغط اربط');
+    const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash-lite'];
+    let lastError = '';
+    for (const model of models) {
+      try {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        const d = await r.json();
+        if (!r.ok) { lastError = d?.error?.message || JSON.stringify(d); continue; }
+        const out = d?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (out) return out;
+        lastError = JSON.stringify(d);
+      } catch (e) { lastError = e.message; }
     }
-    if(!transcript || transcript.length<20){
-      const xmlRes = await fetch(`https://www.youtube.com/api/timedtext?v=${id}&lang=${lang}`, {headers});
-      const xml = await xmlRes.text();
-      transcript = xml.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,3000);
+    throw new Error(lastError || 'فشل الاتصال بـ Gemini');
+  }
+
+  try {
+    if (action === 'youtube') {
+      const id = (youtubeUrl || '').match(/(?:v=|\/)([0-9A-Za-z_-]{11})/)?.[1];
+      if (!id) return res.status(400).json({ error: 'رابط يوتيوب غالط' });
+      return res.status(200).json({ success: true, videoId: id, transcript: '✅ الرابط صحيح، لصق النص ديال الفيديو فالخانة لتحت' });
     }
-    if(!transcript || transcript.length<20) transcript = 'لم نجد نص لهذا الفيديو، جرب فيديو آخر فيه ترجمة، أو لصق النص بيدك فالخانة لتحت';
-    return res.status(200).json({success:true, videoId:id, transcript, lang});
-  }catch(e){ return res.status(500).json({error:e.message}); }
-}
 
-  if(action==='translate'){
-    if(!key) return res.status(200).json({demo:true, translated:'حط VEO_KEY فـ Vercel باش تخدم الترجمة'});
-    const out = await gemini(`ترجم النص التالي إلى ${targetLang} ترجمة دقيقة جدا، بنفس أسلوب ونبرة الراوي الأصلي، لا تضف ولا تنقص، حافظ على المعنى والأسلوب:\n\n${text}`);
-    return res.status(200).json({success:true, translated:out});
+    if (action === 'translate') {
+      if (!text || text.length < 10) return res.status(400).json({ error: 'لصق النص أولا فالخانة' });
+      const out = await callGemini(`ترجم النص التالي إلى ${targetLang || 'English'} ترجمة دقيقة جدا، بنفس أسلوب ونبرة الراوي الأصلي، لا تضف ولا تنقص، حافظ على المعنى والأسلوب:\n\n${text}`);
+      return res.status(200).json({ success: true, translated: out });
+    }
+
+    if (action === 'titles') {
+      const out = await callGemini(`اعطيني 5 عناوين يوتيوب قوية تجلب المشاهدات، قصيرة ومشوقة، باللغة ${targetLang || 'English'}، على هذا المحتوى:\n\n${text}\n\nرجعهم مرقمين 1. 2. 3. 4. 5.`);
+      return res.status(200).json({ success: true, titles: out });
+    }
+
+    if (action === 'thumbnail') {
+      const prompt = encodeURIComponent((text || 'youtube thumbnail') + ', youtube thumbnail, ultra attractive, bold, high contrast, cinematic, 1280x720');
+      return res.status(200).json({ success: true, imageUrl: `https://image.pollinations.ai/prompt/${prompt}?width=1280&height=720&nologo=true` });
+    }
+
+    return res.status(400).json({ error: 'action غالط' });
+  } catch (e) {
+    return res.status(500).json({ error: e.message });
   }
-
-  if(action==='titles'){
-    if(!key) return res.status(200).json({demo:true, titles:'حط VEO_KEY فـ Vercel'});
-    const out = await gemini(`اعطيني 5 عناوين يوتيوب قوية تجلب المشاهدات، قصيرة ومشوقة، باللغة ${targetLang}، على هذا المحتوى:\n\n${text}\n\nرجعهم مرقمين 1. 2. 3. 4. 5.`);
-    return res.status(200).json({success:true, titles:out});
-  }
-
-  if(action==='thumbnail'){
-    const prompt = encodeURIComponent(text + ', youtube thumbnail, ultra attractive, bold text, high contrast, cinematic');
-    return res.status(200).json({success:true, imageUrl:`https://image.pollinations.ai/prompt/${prompt}?width=1280&height=720&nologo=true`});
-  }
-
-  return res.status(400).json({error:'action غالط'});
 }
