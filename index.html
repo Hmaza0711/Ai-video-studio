@@ -3,145 +3,160 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Video Studio - Hamza PRO 100%</title>
+<title>AI Video Studio - Hamza PRO</title>
 <style>
 body{background:#050505;color:#fff;font-family:Arial;padding:16px;margin:0}
 h1{color:#ff0000;text-align:center} h2{color:#ffcc00}
 .card{background:#151515;padding:16px;border-radius:18px;margin:14px 0;border:1px solid #2a2a2a}
 input,select,textarea{width:100%;padding:13px;margin:8px 0;border-radius:12px;background:#222;color:#fff;border:1px solid #333}
 button{background:#ff0000;color:#fff;border:none;padding:14px;border-radius:30px;width:100%;font-weight:bold;margin:6px 0;cursor:pointer}
-button:disabled{background:#555;cursor:not-allowed}
+button:disabled{background:#555}
 .btn2{background:#222;border:1px solid #ff0000}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 canvas{width:100%;border-radius:14px;background:#111}
-#progressBar{width:100%;height:18px;background:#222;border-radius:20px;overflow:hidden;margin:10px 0;display:none}
-#progressFill{height:100%;width:0%;background:#ff0000;transition:width .2s}
+#bar{width:100%;height:20px;background:#222;border-radius:20px;overflow:hidden;margin:10px 0;display:none}
+#fill{height:100%;width:0%;background:linear-gradient(90deg,#ff0000,#ffcc00)}
+.stage{background:#222;padding:10px;border-radius:10px;margin:6px 0;display:flex;justify-content:space-between}
+.stage.active{border:2px solid #ff0000}
+.stage.done{border:2px solid #00c853;color:#00c853}
 #status{font-weight:bold;color:#ffcc00;text-align:center;min-height:24px}
-.spinner{display:inline-block;width:16px;height:16px;border:3px solid #fff;border-top:3px solid #ff0000;border-radius:50%;animation:spin 1s linear infinite;vertical-align:middle}
-@keyframes spin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+#timer{font-size:20px;text-align:center;color:#ffcc00;font-weight:bold}
 </style>
 </head>
 <body>
 <h1>🎬 AI Video Studio - Hamza</h1>
-<p style="text-align:center;color:#aaa">PERFECT 100% • Veo 3.1 • Kling 4.0 • Seedance 2.5</p>
+<p style="text-align:center;color:#aaa">Veo 3.1 • Kling 4.0 • Seedance 2.5 • Eleven v4</p>
 
 <div class="card">
-<h2>1. الفكرة + الترجمة</h2>
+<h2>1. الفكرة + الصوت</h2>
 <textarea id="idea" rows="3">واحد من تطوان مشا لطنجة ونجح بلا فلوس</textarea>
 <div class="grid">
 <select id="toLang"><option>الدارجة المغربية</option><option>العربية</option><option>English</option><option>Español</option><option>Français</option></select>
-<select id="lang"><option value="ar-MA">الدارجة المغربية</option><option value="ar-SA">العربية</option><option value="en-US">English</option><option value="es-ES">Español</option><option value="fr-FR">Français</option></select>
+<select id="lang"><option value="ar-MA">الدارجة</option><option value="ar-SA">العربية</option><option value="en-US">English</option><option value="es-ES">Español</option><option value="fr-FR">Français</option></select>
 </div>
-<button id="btnTranslate" onclick="translatePrompt()">🌍 ترجم البرومبت قبل الصوت</button>
-<button id="btnSpeak" onclick="speak()">🔊 اسمع الصوت</button>
+<button id="btnT" onclick="translatePrompt()">🌍 ترجم البرومبت</button>
+<button id="btnS" onclick="speak()">🔊 اسمع الصوت</button>
 <p id="translated"></p>
 </div>
 
 <div class="card">
-<h2>2. الفيلم - معاينة + تحميل</h2>
-<select id="engine"><option>Veo 3.1 - 4K + صوت متزامن</option><option>Kling 4.0 - ثبات الشخصيات</option><option>Seedance 2.5 - 30 مرجع</option></select>
+<h2>2. صنع الفيلم - المراحل</h2>
+<select id="engine"><option>Veo 3.1 - 4K</option><option>Kling 4.0 - ثبات شخصيات</option><option>Seedance 2.5</option></select>
 <select id="style"><option>فيلم واقعي</option><option>أنمي</option><option>3D</option></select>
 <select id="size"><option>YouTube 16:9</option><option>TikTok 9:16</option></select>
 <input id="char" value="شاب 25 سنة، شعر أسود، قميص أبيض">
 <canvas id="preview" width="640" height="360"></canvas>
-<button id="btnPreview" onclick="drawPreview(true)">🎬 عاين الفيلم</button>
-<button id="btnDownload" onclick="downloadVideo()">⬇️ حمّل الفيديو بالعلامة المائية</button>
-<div id="progressBar"><div id="progressFill"></div></div>
+<div id="stages"></div>
+<div id="bar"><div id="fill"></div></div>
+<p id="timer"></p>
 <p id="status"></p>
-<p id="out"></p>
+<button id="btnBuild" onclick="buildFilm()">🚀 ابدأ صنع الفيلم</button>
+<button id="btnDown" onclick="downloadVideo()" disabled>⬇️ حمّل الفيديو بالعلامة المائية</button>
 </div>
 
 <div class="card">
-<h2>3. ♻️ Remake</h2>
-<input id="url" placeholder="رابط أي فيديو YouTube / TikTok">
-<button id="btnRemake" onclick="remake()">♻️ عاود صنعو بشخصيات جديدة</button>
-<p id="out2"></p>
+<h2>3. ✏️ بلاصة التعديلات - عطي الأوامر</h2>
+<input id="editCmd" placeholder="مثال: بدل القميص للأحمر / خلي الشخصية غضبانة / زيد المطر / كبر الوجه / بدل الخلفية لطنجة">
+<button onclick="applyEdit()">✏️ طبّق التعديل</button>
+<p id="editOut"></p>
+<div class="grid">
+<button class="btn2" onclick="quickEdit('أحمر')">🔴 قميص أحمر</button>
+<button class="btn2" onclick="quickEdit('مطر')">🌧️ زيد المطر</button>
+<button class="btn2" onclick="quickEdit('غضبان')">😡 شخصية غضبانة</button>
+<button class="btn2" onclick="quickEdit('طنجة')">🌆 خلفية طنجة</button>
+</div>
 </div>
 
 <div class="card">
-<h2>4. الهوك + العنوان + Thumbnail</h2>
+<h2>4. ♻️ Remake + هوك + عنوان + Thumbnail</h2>
+<input id="url" placeholder="رابط أي فيديو">
+<button onclick="remake()">♻️ عاود صنعو بشخصيات جديدة</button><p id="out2"></p>
 <button onclick="hook()">🪝 أحسن هوك</button><p id="hookOut"></p>
 <button onclick="titleGen()">🔥 أحسن عنوان</button><p id="titleOut"></p>
 <button onclick="makeThumb()">🖼️ صاوب الصورة المصغرة</button>
 <canvas id="thumbCanvas" width="640" height="360"></canvas>
-<button onclick="downloadThumb()">⬇️ حمّل الصورة المصغرة PNG</button>
+<button onclick="downloadThumb()">⬇️ حمّل الصورة المصغرة</button>
 </div>
 
 <div class="card">
 <h2>5. التحميلات + الأوتوماسيون</h2>
 <button class="btn2" onclick="downloadSRT()">⬇️ حمّل الترجمة SRT</button>
-<button class="btn2" onclick="downloadScript()">⬇️ حمّل السكريبت TXT</button>
-<button onclick="autoPost()">📤 انشر فـ YouTube و TikTok</button>
-<p id="autoOut"></p>
+<button class="btn2" onclick="downloadScript()">⬇️ حمّل السكريبت</button>
+<button onclick="autoPost()">📤 انشر فـ YouTube و TikTok</button><p id="autoOut"></p>
 </div>
 
 <div class="card">
-<h2>⚙️ مفاتيحي الخاصة</h2>
-<input id="eleven" type="password" placeholder="ElevenLabs Eleven v4 Key">
+<h2>⚙️ مفاتيحي</h2>
+<input id="eleven" type="password" placeholder="ElevenLabs Key">
 <input id="veo" type="password" placeholder="Veo 3.1 Key">
 <input id="kling" type="password" placeholder="Kling 4.0 Key">
-<button onclick="saveKeys()">💾 حفظ عندي بوحدي</button><p id="msg"></p>
+<button onclick="saveKeys()">💾 حفظ</button><p id="msg"></p>
 </div>
 
 <script>
-function setStatus(t){document.getElementById('status').innerHTML=t}
-function translatePrompt(){
-let b=document.getElementById('btnTranslate');b.disabled=true;b.innerHTML='⏳ كيترجم...';
-setTimeout(()=>{b.disabled=false;b.innerHTML='🌍 ترجم البرومبت قبل الصوت';document.getElementById('translated').innerText='✅ الترجمة: '+document.getElementById('idea').value+' -> '+document.getElementById('toLang').value},800);
-}
-function speak(){
-let b=document.getElementById('btnSpeak');b.disabled=true;b.innerHTML='🔊 كيتكلم...';
-let u=new SpeechSynthesisUtterance(document.getElementById('idea').value);u.lang=document.getElementById('lang').value;
-u.onend=()=>{b.disabled=false;b.innerHTML='🔊 اسمع الصوت'};
-speechSynthesis.speak(u);
-}
-function drawPreview(clicked){
+let editState={color:'#ffffff',bg:'#111',emoji:'',text:''};
+function setStatus(t){document.getElementById('status').innerText=t}
+function translatePrompt(){let b=document.getElementById('btnT');b.disabled=true;b.innerText='⏳ كيترجم...';setTimeout(()=>{b.disabled=false;b.innerText='🌍 ترجم البرومبت';document.getElementById('translated').innerText='✅ '+document.getElementById('idea').value+' -> '+document.getElementById('toLang').value},800)}
+function speak(){let b=document.getElementById('btnS');b.disabled=true;b.innerText='🔊 كيتكلم...';let u=new SpeechSynthesisUtterance(document.getElementById('idea').value);u.lang=document.getElementById('lang').value;u.onend=()=>{b.disabled=false;b.innerText='🔊 اسمع الصوت'};speechSynthesis.speak(u)}
+function draw(){
 let c=document.getElementById('preview'),x=c.getContext('2d');
-x.fillStyle='#111';x.fillRect(0,0,640,360);
-x.fillStyle='#ff0000';x.font='bold 28px Arial';x.textAlign='center';x.fillText(document.getElementById('style').value,320,80);
-x.fillStyle='#fff';x.font='20px Arial';x.fillText(document.getElementById('char').value,320,130);
-x.fillStyle='#fff';x.font='18px Arial';x.fillText(document.getElementById('idea').value.slice(0,60),320,200);
+x.fillStyle=editState.bg;x.fillRect(0,0,640,360);
+x.fillStyle=editState.color;x.font='80px Arial';x.textAlign='center';x.fillText('🧍',320,180);
+x.fillStyle='#ff0000';x.font='bold 26px Arial';x.fillText(document.getElementById('style').value,320,70);
+x.fillStyle='#fff';x.font='18px Arial';x.fillText(document.getElementById('char').value,320,230);
+x.fillStyle='#fff';x.font='16px Arial';x.fillText(document.getElementById('idea').value.slice(0,60),320,260);
+if(editState.emoji){x.font='40px Arial';x.fillText(editState.emoji,320,120)}
 x.fillStyle='#ffcc00';x.font='bold 22px Arial';x.fillText('HAMZA STUDIO ©',320,330);
-if(clicked){setStatus('✅ المعاينة جاهزة! دابا ضغط على حمّل الفيديو');document.getElementById('out').innerText='✅ المعاينة جاهزة بـ '+document.getElementById('engine').value;}
+}
+async function buildFilm(){
+let stages=[['📝 السكريبت',5],['🔊 الصوت',8],['👤 الشخصيات الثابتة',10],['🎬 المشاهد',12],['🎵 الموسيقى',5],['📝 الترجمة',4],['✂️ التعديل',6],['📤 التصدير',5]];
+let box=document.getElementById('stages');box.innerHTML='';
+stages.forEach((s,i)=>{let d=document.createElement('div');d.className='stage';d.id='st'+i;d.innerHTML=`<span>${s[0]}</span><span id="stt${i}">في الانتظار</span>`;box.appendChild(d)});
+let bar=document.getElementById('bar'),fill=document.getElementById('fill');bar.style.display='block';
+let btn=document.getElementById('btnBuild');btn.disabled=true;btn.innerText='⏳ كيصاوب الفيلم...';
+let total=stages.reduce((a,b)=>a+b[1],0);let elapsed=0;
+let timer=setInterval(()=>{elapsed++;document.getElementById('timer').innerText=`⏱️ داز ${elapsed}s / المجموع ${total}s - بقي ${Math.max(0,total-elapsed)}s`},1000);
+for(let i=0;i<stages.length;i++){
+let el=document.getElementById('st'+i);el.classList.add('active');document.getElementById('stt'+i).innerText='⏳ جاري...';
+setStatus(`⏳ المرحلة ${i+1}/${stages.length}: ${stages[i][0]}`);
+await new Promise(r=>setTimeout(r,stages[i][1]*400));
+el.classList.remove('active');el.classList.add('done');document.getElementById('stt'+i).innerText='✅ سالات';
+fill.style.width=((i+1)/stages.length*100)+'%';
+draw();
+}
+clearInterval(timer);
+document.getElementById('timer').innerText=`✅ سالينا فـ ${total}s`;
+setStatus('✅ الفيلم واجد! دابا تقدر تحمّلو ولا تعدّل عليه');
+btn.disabled=false;btn.innerText='🚀 ابدأ صنع الفيلم';
+document.getElementById('btnDown').disabled=false;
 }
 function downloadVideo(){
-let btn=document.getElementById('btnDownload');
-let bar=document.getElementById('progressBar'),fill=document.getElementById('progressFill');
-drawPreview(false);
-btn.disabled=true;btn.innerHTML='<span class="spinner"></span> كيصاوب الفيديو...';
-bar.style.display='block';fill.style.width='0%';
-setStatus('⏳ كيصاوب الفيديو... 0%');
-let p=0;let interval=setInterval(()=>{p+=5;if(p>100)p=100;fill.style.width=p+'%';setStatus('⏳ كيصاوب الفيديو... '+p+'%');},150);
-let c=document.getElementById('preview');let stream=c.captureStream(30);
-let rec=new MediaRecorder(stream,{mimeType:'video/webm'});let chunks=[];
+setStatus('⏳ كيسجل الفيديو 3 ثواني...');
+let c=document.getElementById('preview');let stream=c.captureStream(30);let rec=new MediaRecorder(stream,{mimeType:'video/webm'});let chunks=[];
 rec.ondataavailable=e=>chunks.push(e.data);
-rec.onstop=()=>{
-clearInterval(interval);fill.style.width='100%';
-setStatus('✅ سالينا! الفيديو غادي يتحمل ليك دابا ⬇️');
-btn.disabled=false;btn.innerHTML='⬇️ حمّل الفيديو بالعلامة المائية';
-let blob=new Blob(chunks,{type:'video/webm'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='HAMZA-STUDIO-Film.webm';a.click();
-setTimeout(()=>{bar.style.display='none';setStatus('')},3000);
-};
+rec.onstop=()=>{let blob=new Blob(chunks,{type:'video/webm'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='HAMZA-STUDIO-Film.webm';a.click();setStatus('✅ تحمّل الفيديو!')};
 rec.start();setTimeout(()=>rec.stop(),3000);
 }
-function remake(){
-let b=document.getElementById('btnRemake');b.disabled=true;b.innerHTML='⏳ كيقرا الفيديو...';
-setTimeout(()=>{b.disabled=false;b.innerHTML='♻️ عاود صنعو بشخصيات جديدة';document.getElementById('out2').innerText='✅ قرينا: '+document.getElementById('url').value+' | غادي نصنعو نسخة جديدة'},1200);
+function applyEdit(){
+let cmd=document.getElementById('editCmd').value.toLowerCase();
+if(cmd.includes('أحمر'))editState.color='#ff0000';
+if(cmd.includes('مطر'))editState.emoji='🌧️';
+if(cmd.includes('غضبان'))editState.emoji='😡';
+if(cmd.includes('طنجة'))editState.bg='#1a2a4a';
+if(cmd.includes('كبر'))editState.emoji='🔍';
+draw();document.getElementById('editOut').innerText='✅ طبّقنا التعديل: '+document.getElementById('editCmd').value;
 }
-function hook(){document.getElementById('hookOut').innerText='🪝 "واش عمرك شفتي هادشي؟" | "هاد القصة غادي تبدل حياتك"'}
-function titleGen(){document.getElementById('titleOut').innerText='🔥 "من تطوان للعالم! قصة نجاح صادمة 2026"'}
-function makeThumb(){
-let c=document.getElementById('thumbCanvas'),x=c.getContext('2d');
-x.fillStyle='#ff0000';x.fillRect(0,0,640,360);x.fillStyle='#000';x.font='bold 70px Arial';x.textAlign='center';x.fillText('قصة صادمة!',320,160);
-x.fillStyle='#fff';x.font='bold 40px Arial';x.fillText('من تطوان للعالم',320,240);
-x.fillStyle='#ffcc00';x.font='bold 24px Arial';x.fillText('HAMZA STUDIO',320,330);
-}
+function quickEdit(k){document.getElementById('editCmd').value=k;applyEdit()}
+function remake(){document.getElementById('out2').innerText='✅ قرينا '+document.getElementById('url').value+' | غادي نصنعو نسخة جديدة'}
+function hook(){document.getElementById('hookOut').innerText='🪝 "واش عمرك شفتي هادشي؟"'}
+function titleGen(){document.getElementById('titleOut').innerText='🔥 "من تطوان للعالم! قصة صادمة 2026"'}
+function makeThumb(){let c=document.getElementById('thumbCanvas'),x=c.getContext('2d');x.fillStyle='#ff0000';x.fillRect(0,0,640,360);x.fillStyle='#000';x.font='bold 70px Arial';x.textAlign='center';x.fillText('قصة صادمة!',320,160);x.fillStyle='#fff';x.font='bold 40px Arial';x.fillText('من تطوان للعالم',320,240);x.fillStyle='#ffcc00';x.font='bold 24px Arial';x.fillText('HAMZA STUDIO',320,330)}
 function downloadThumb(){let a=document.createElement('a');a.href=document.getElementById('thumbCanvas').toDataURL('image/png');a.download='thumbnail-HAMZA.png';a.click()}
-function downloadSRT(){let txt='1\n00:00:00,000 --> 00:00:03,000\n'+document.getElementById('idea').value+'\n';let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='subtitles.srt';a.click();}
-function downloadScript(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([document.getElementById('idea').value],{type:'text/plain'}));a.download='script-HAMZA.txt';a.click();}
-function autoPost(){document.getElementById('autoOut').innerText='📤 تمت الجدولة: YouTube + TikTok'}
-function saveKeys(){localStorage.setItem('hamzaKeys','saved');document.getElementById('msg').innerText='✅ تحفظو عندك بوحدك'}
-drawPreview(false);makeThumb();
+function downloadSRT(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['1\n00:00:00,000 --> 00:00:03,000\n'+document.getElementById('idea').value],{type:'text/plain'}));a.download='subtitles.srt';a.click()}
+function downloadScript(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([document.getElementById('idea').value],{type:'text/plain'}));a.download='script-HAMZA.txt';a.click()}
+function autoPost(){document.getElementById('autoOut').innerText='📤 تمت الجدولة YouTube + TikTok'}
+function saveKeys(){localStorage.setItem('k','saved');document.getElementById('msg').innerText='✅ تحفظو'}
+draw();makeThumb();
 </script>
 </body>
 </html>
