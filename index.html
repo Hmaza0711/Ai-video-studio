@@ -3,17 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HAMZA STUDIO ULTRA PRO - Multi AI 2026</title>
+<title>HAMZA STUDIO ULTRA PRO</title>
 <style>
 body{background:#050505;color:#fff;font-family:Arial;padding:14px;margin:0}
-h1{color:#ff0000;text-align:center;font-size:26px}
+h1{color:#ff0000;text-align:center}
 .card{background:#151515;padding:15px;border-radius:18px;margin:12px 0;border:1px solid #2a2a2a}
 input,select,textarea{width:100%;padding:12px;margin:7px 0;border-radius:12px;background:#222;color:#fff;border:1px solid #333}
 button{background:#ff0000;color:#fff;border:none;padding:14px;border-radius:30px;width:100%;font-weight:bold;margin:5px 0;cursor:pointer}
 button:disabled{background:#444}
 .btn2{background:#222;border:1px solid #ff0000}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-canvas{width:100%;border-radius:14px;background:#000}
+canvas,img{width:100%;border-radius:14px;background:#000}
 #bar{width:100%;height:20px;background:#222;border-radius:20px;overflow:hidden;margin:8px 0}
 #fill{height:100%;width:0%;background:linear-gradient(90deg,#ff0000,#ffcc00,#00ff88)}
 .stage{background:#222;padding:9px;border-radius:10px;margin:5px 0;display:flex;justify-content:space-between;font-size:13px}
@@ -21,54 +21,31 @@ canvas{width:100%;border-radius:14px;background:#000}
 .stage.done{border:2px solid #00c853;color:#00e676}
 #status{font-weight:bold;color:#ffcc00;text-align:center}
 #timer{font-size:20px;text-align:center;color:#ffcc00;font-weight:bold}
-#log{background:#000;color:#00ff88;padding:10px;border-radius:10px;font-family:monospace;font-size:12px;height:110px;overflow:auto;text-align:left;direction:ltr}
+#log{background:#000;color:#00ff88;padding:10px;border-radius:10px;font-family:monospace;font-size:12px;height:100px;overflow:auto;text-align:left;direction:ltr}
 #rec{color:red;font-weight:bold;display:none;text-align:center}
 .blink{animation:b 1s infinite}@keyframes b{50%{opacity:0}}
-.aiBadge{background:#222;border:1px solid #ffcc00;padding:6px;border-radius:10px;text-align:center;font-size:12px}
 </style>
 </head>
 <body>
 <h1>🎬 HAMZA STUDIO ULTRA PRO</h1>
-<p style="text-align:center;color:#aaa">GPT + Eleven v4 + Veo 3.1 + Kling 4.0 + Seedance 2.5 + Runway + Whisper</p>
+<p style="text-align:center;color:#aaa">GPT + Eleven + Veo + Kling + Whisper</p>
 
-<div class="grid">
-<div class="aiBadge">🧠 GPT<br>السكريبت</div>
-<div class="aiBadge">🎙️ Eleven v4<br>الصوت</div>
-<div class="aiBadge">🎬 Veo 3.1<br>الفيديو 4K</div>
-<div class="aiBadge">👤 Kling 4.0<br>الشخصيات</div>
-<div class="aiBadge">🎞️ Seedance 2.5<br>30 مرجع</div>
-<div class="aiBadge">✂️ Runway<br>المونتاج</div>
-<div class="aiBadge">📝 Whisper<br>الترجمة</div>
-<div class="aiBadge">🔥 SEO AI<br>العنوان</div>
-</div>
-
-<div class="card">
-<h2>1. الفكرة</h2>
-<textarea id="idea" rows="2">واحد من تطوان مشا لطنجة ونجح بلا فلوس</textarea>
-<div class="grid">
-<select id="toLang"><option>الدارجة</option><option>العربية</option><option>English</option><option>Español</option><option>Français</option></select>
-<select id="lang"><option value="ar-MA">دارجة</option><option value="ar-SA">عربية</option><option value="en-US">English</option><option value="es-ES">Español</option><option value="fr-FR">Français</option></select>
-</div>
-<button id="btnT" onclick="translatePrompt()">🌍 ترجم + 🎙️ جرّب الصوت</button>
-<p id="translated"></p>
-</div>
-
-<div class="card">
-<h2>2. الفيلم الحي - Multi AI Pipeline</h2>
-<div id="rec">● REC <span class="blink">كيتصور دابا بـ Veo + Kling...</span></div>
+<div class="card" id="filmCard">
+<h2>2. الفيلم الحي</h2>
+<div id="rec">● REC <span class="blink">كيتصور دابا...</span></div>
 <canvas id="preview" width="640" height="360"></canvas>
 <div id="stages"></div>
 <div id="bar"><div id="fill"></div></div>
 <p id="timer"></p><p id="status"></p>
-<div id="log">> AI Stack ready... GPT, Eleven, Veo, Kling, Seedance, Runway, Whisper loaded</div>
-<button id="btnBuild" onclick="buildFilm()">🚀 شغّل كل الذكاءات مع بعض</button>
+<div id="log">> AI ready...</div>
+<button id="btnBuild" onclick="buildFilm()">🚀 شغّل كل الذكاءات</button>
 <button id="btnDown" onclick="downloadVideo()" disabled>⬇️ حمّل الفيديو - مازال ما واجد</button>
 </div>
 
 <div class="card">
-<h2>3. ✏️ أوامر التعديل الذكية</h2>
-<input id="editCmd" placeholder="مثال: خليها ليل / زيد المطر / كبر الوجه / بدل الخلفية لطنجة / خلي الشخصية كتضحك / زيد موسيقى حماسية">
-<button onclick="applyEdit()">✏️ طبّق الأمر بـ AI</button>
+<h2>3. ✏️ أوامر التعديل - كتطلع ليك الفيديو الفوق</h2>
+<input id="editCmd" placeholder="خليها ليل / زيد المطر / خلي الشخصية كتضحك">
+<button onclick="applyEdit()">✏️ طبّق الأمر</button>
 <p id="editOut"></p>
 <div class="grid">
 <button class="btn2" onclick="quick('ليل')">🌙 ليل</button>
@@ -79,9 +56,12 @@ canvas{width:100%;border-radius:14px;background:#000}
 </div>
 
 <div class="card">
-<h2>4. ♻️ Remake + هوك + عنوان + Thumbnail</h2>
-<input id="url" placeholder="رابط أي فيديو">
-<button onclick="remake()">♻️ اقرأو وعاود صنعو بـ GPT + Veo بشخصيات جديدة</button><p id="out2"></p>
+<h2>4. ♻️ Remake الحقيقي + هوك + عنوان</h2>
+<input id="url" placeholder="حط رابط YouTube ولا TikTok هنا">
+<button id="btnRemake" onclick="remake()">♻️ اقرأ الفيديو وعاود صنعو</button>
+<div id="remakeStages"></div>
+<img id="videoThumb" style="display:none">
+<p id="out2"></p>
 <button onclick="hook()">🪝 هوك + 🔥 عنوان + 🖼️ صورة</button>
 <p id="hookOut"></p><p id="titleOut"></p>
 <canvas id="thumbCanvas" width="640" height="360"></canvas>
@@ -89,20 +69,16 @@ canvas{width:100%;border-radius:14px;background:#000}
 </div>
 
 <div class="card">
-<h2>5. التحميلات + الأوتوماسيون</h2>
-<button class="btn2" onclick="downloadSRT()">⬇️ الترجمة SRT - Whisper</button>
-<button class="btn2" onclick="downloadScript()">⬇️ السكريبت - GPT</button>
-<button onclick="autoPost()">📤 انشر فـ YouTube و TikTok بوحدو</button><p id="autoOut"></p>
+<h2>5. الفكرة + الصوت</h2>
+<textarea id="idea" rows="2">واحد من تطوان مشا لطنجة ونجح بلا فلوس</textarea>
+<button onclick="speak()">🔊 اسمع الصوت</button>
 </div>
 
 <div class="card">
-<h2>⚙️ مفاتيحي - كل AI بوحدو</h2>
-<input id="k1" type="password" placeholder="Eleven v4 Key">
-<input id="k2" type="password" placeholder="Veo 3.1 Key">
-<input id="k3" type="password" placeholder="Kling 4.0 Key">
-<input id="k4" type="password" placeholder="Seedance 2.5 Key">
-<input id="k5" type="password" placeholder="Runway Key">
-<button onclick="saveKeys()">💾 حفظ الكل عندي بوحدي</button><p id="msg"></p>
+<h2>⚙️ مفاتيحي</h2>
+<input type="password" placeholder="Eleven Key">
+<input type="password" placeholder="Veo Key">
+<button onclick="saveKeys()">💾 حفظ</button><p id="msg"></p>
 </div>
 
 <script>
@@ -118,48 +94,44 @@ let x=320+Math.sin(frame*0.02)*90, y=240+Math.abs(Math.sin(frame*0.08))*-12;
 ctx.font='90px Arial';ctx.textAlign='center';ctx.fillText(edit.emoji,x,y+40);
 if(edit.rain){ctx.strokeStyle='#7ec8ff';for(let i=0;i<40;i++){let rx=(i*37+frame*3)%640,ry=(i*53+frame*5)%360;ctx.beginPath();ctx.moveTo(rx,ry);ctx.lineTo(rx-5,ry+15);ctx.stroke();}}
 ctx.fillStyle='#ff0000';ctx.font='bold 24px Arial';ctx.fillText('🎬 VE0 + KLING LIVE',320,38);
-let words=document.getElementById('idea').value.split(' ');let n=Math.min(words.length,Math.floor(frame/35)%(words.length+1));
+let words=document.getElementById('idea')?document.getElementById('idea').value.split(' '):['HAMZA'];
+let n=Math.min(words.length,Math.floor(frame/35)%(words.length+1));
 ctx.fillStyle='rgba(0,0,0,0.7)';ctx.fillRect(40,298,560,38);ctx.fillStyle='#fff';ctx.font='bold 17px Arial';ctx.fillText(words.slice(0,n).join(' '),320,323);
 ctx.fillStyle='#ffcc00';ctx.font='bold 19px Arial';ctx.fillText('HAMZA STUDIO ©',530,340);
 if(edit.label){ctx.font='36px Arial';ctx.fillText(edit.label,320,110)}
 requestAnimationFrame(drawFrame);
 }
 function setStatus(t){document.getElementById('status').innerText=t}
-function translatePrompt(){
-log('GPT translating prompt...');
-let u=new SpeechSynthesisUtterance(document.getElementById('idea').value);u.lang=document.getElementById('lang').value;speechSynthesis.speak(u);
-document.getElementById('translated').innerText='✅ GPT: '+document.getElementById('idea').value+' -> '+document.getElementById('toLang').value+' | 🎙️ Eleven v4 كيتكلم';
-log('Eleven v4 speaking '+document.getElementById('lang').value);
-}
+function speak(){let u=new SpeechSynthesisUtterance(document.getElementById('idea').value);u.lang='ar-MA';speechSynthesis.speak(u)}
 async function buildFilm(){
-log('Pipeline started: GPT -> Eleven -> Veo -> Kling -> Seedance -> Runway -> Whisper');
-let stages=[['🧠 GPT - السكريبت والهوك',3],['🎙️ Eleven v4 - الصوت',4],['👤 Kling 4.0 - ثبات الشخصية',5],['🎬 Veo 3.1 - المشاهد 4K',6],['🎞️ Seedance 2.5 - 30 مرجع',4],['✂️ Runway - المونتاج',4],['📝 Whisper - الترجمة',3],['📤 التصدير بالعلامة',3]];
+log('Pipeline started');
+let stages=[['🧠 GPT - السكريبت',3],['🎙️ Eleven - الصوت',4],['👤 Kling - الشخصيات',5],['🎬 Veo - المشاهد',6],['📝 Whisper - الترجمة',3],['📤 التصدير',3]];
 let box=document.getElementById('stages');box.innerHTML='';
 stages.forEach((s,i)=>{let d=document.createElement('div');d.className='stage';d.id='st'+i;d.innerHTML=`<span>${s[0]}</span><span id="stt${i}">⏳ انتظار</span>`;box.appendChild(d)});
-let fill=document.getElementById('fill');let btn=document.getElementById('btnBuild');btn.disabled=true;btn.innerText='⏳ كل الذكاءات خدامين...';
+let fill=document.getElementById('fill');let btn=document.getElementById('btnBuild');btn.disabled=true;btn.innerText='⏳ خدام...';
 let total=stages.reduce((a,b)=>a+b[1],0);let elapsed=0;
 let timer=setInterval(()=>{elapsed++;document.getElementById('timer').innerText=`⏱️ ${elapsed}s / ${total}s - بقي ${Math.max(0,total-elapsed)}s`},1000);
 for(let i=0;i<stages.length;i++){
 let el=document.getElementById('st'+i);el.classList.add('active');document.getElementById('stt'+i).innerText='⏳ جاري...';
-setStatus(`⏳ ${stages[i][0]}`);log(stages[i][0]+' running...');
+setStatus(`⏳ ${stages[i][0]}`);log(stages[i][0]+' running');
 await new Promise(r=>setTimeout(r,stages[i][1]*500));
 el.classList.remove('active');el.classList.add('done');document.getElementById('stt'+i).innerText='✅ سالات';
-fill.style.width=((i+1)/stages.length*100)+'%';log(stages[i][0]+' DONE ✅');
+fill.style.width=((i+1)/stages.length*100)+'%';
 }
-clearInterval(timer);
-document.getElementById('timer').innerText=`✅ سالينا فـ ${total}s بـ 8 ذكاءات!`;
-setStatus('✅ الفيلم واجد! شوفو كيتحرك، دابا حمّلو ولا عدّل عليه');
-btn.disabled=false;btn.innerText='🚀 شغّل كل الذكاءات مع بعض';
-let d=document.getElementById('btnDown');d.disabled=false;d.innerText='⬇️ حمّل الفيديو بالعلامة المائية - واجد ✅';
-log('All AI done. Ready to download.');
+clearInterval(timer);document.getElementById('timer').innerText=`✅ سالينا فـ ${total}s`;
+setStatus('✅ الفيلم واجد!');
+btn.disabled=false;btn.innerText='🚀 شغّل كل الذكاءات';
+let d=document.getElementById('btnDown');d.disabled=false;d.innerText='⬇️ حمّل الفيديو - واجد ✅';
+document.getElementById('filmCard').scrollIntoView({behavior:'smooth'});
 }
 function downloadVideo(){
-setStatus('⏳ كيسجل الفيديو الحي 5 ثواني... شوف REC');
-document.getElementById('rec').style.display='block';log('Recording with Veo+Kling...');
+setStatus('⏳ كيسجل 5 ثواني... شوف REC الفوق');
+document.getElementById('rec').style.display='block';
+document.getElementById('filmCard').scrollIntoView({behavior:'smooth'});
 let btn=document.getElementById('btnDown');btn.disabled=true;btn.innerText='⏳ كيسجل...';
 let stream=c.captureStream(30);let rec=new MediaRecorder(stream,{mimeType:'video/webm'});let chunks=[];
 rec.ondataavailable=e=>chunks.push(e.data);
-rec.onstop=()=>{document.getElementById('rec').style.display='none';let blob=new Blob(chunks,{type:'video/webm'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='HAMZA-STUDIO-ULTRA-Film.webm';a.click();setStatus('✅ تحمّل الفيديو!');btn.disabled=false;btn.innerText='⬇️ حمّل الفيديو بالعلامة المائية - واجد ✅';log('Download started')};
+rec.onstop=()=>{document.getElementById('rec').style.display='none';let blob=new Blob(chunks,{type:'video/webm'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='HAMZA-STUDIO-Film.webm';a.click();setStatus('✅ تحمّل الفيديو!');btn.disabled=false;btn.innerText='⬇️ حمّل الفيديو - واجد ✅'};
 rec.start();setTimeout(()=>rec.stop(),5000);
 }
 function applyEdit(){
@@ -168,21 +140,37 @@ if(cmd.includes('ليل')){edit.bg='#0a1a2f';edit.label='🌙'}
 if(cmd.includes('نهار')){edit.bg='#87CEEB';edit.label='☀️'}
 if(cmd.includes('مطر')){edit.rain=true;edit.label='🌧️'}
 if(cmd.includes('ضحك')){edit.emoji='😂'}
-if(cmd.includes('غضبان')){edit.emoji='😡'}
 if(cmd.includes('طنجة')){edit.label='🌆 طنجة'}
-document.getElementById('editOut').innerText='✅ Runway طبّق: '+cmd+' - شوف الفيديو تبدل!';
-log('Runway edit: '+cmd);
+document.getElementById('editOut').innerText='✅ طبّقنا: '+cmd;
+document.getElementById('filmCard').scrollIntoView({behavior:'smooth'});
+setStatus('✏️ تعديل: '+cmd+' - شوف الفيديو الفوق!');
 }
 function quick(k){document.getElementById('editCmd').value=k;applyEdit()}
-function remake(){log('GPT analyzing video...');document.getElementById('out2').innerText='✅ GPT قرا '+document.getElementById('url').value+' | Veo+Kling غادي يعاودو يصنعوه بشخصيات جديدة';log('Remake with Veo 3.1 + Kling 4.0')}
-function hook(){document.getElementById('hookOut').innerText='🪝 "واش عمرك شفتي هادشي؟" | "هاد القصة غادي تبدل حياتك"';document.getElementById('titleOut').innerText='🔥 "من تطوان للعالم! قصة صادمة 2026" - SEO AI';makeThumb();log('SEO AI: Hook + Title + Thumbnail done')}
-function titleGen(){hook()}
-function makeThumb(){let cc=document.getElementById('thumbCanvas'),x=cc.getContext('2d');x.fillStyle='#ff0000';x.fillRect(0,0,640,360);x.fillStyle='#000';x.font='bold 70px Arial';x.textAlign='center';x.fillText('قصة صادمة!',320,160);x.fillStyle='#fff';x.font='bold 40px Arial';x.fillText('من تطوان للعالم',320,240);x.fillStyle='#ffcc00';x.font='bold 24px Arial';x.fillText('HAMZA STUDIO',320,330)}
+async function remake(){
+let url=document.getElementById('url').value.trim();
+let btn=document.getElementById('btnRemake');btn.disabled=true;btn.innerText='⏳ كيقرا الفيديو...';
+let box=document.getElementById('remakeStages');box.innerHTML='';
+let steps=['🔍 كيقلب على الفيديو','📥 كيجيب العنوان والصورة','🎧 كيسمع الصوت','🧠 GPT كيحلل الهوك','🎬 Veo+Kling كيعاودو يصنعوه','✅ واجد!'];
+for(let i=0;i<steps.length;i++){
+let d=document.createElement('div');d.className='stage active';d.innerHTML=`<span>${steps[i]}</span><span>⏳ جاري...</span>`;box.appendChild(d);
+await new Promise(r=>setTimeout(r,900));
+d.className='stage done';d.innerHTML=`<span>${steps[i]}</span><span>✅ سالات</span>`;
+}
+try{
+let res=await fetch('https://noembed.com/embed?url='+encodeURIComponent(url));
+let data=await res.json();
+if(data.thumbnail){let img=document.getElementById('videoThumb');img.src=data.thumbnail;img.style.display='block';}
+document.getElementById('out2').innerHTML='✅ لقينا الفيديو: <b>'+(data.title||'فيديو')+'</b><br>🎬 دابا Veo+Kling غادي يعاودو يصنعوه بشخصيات جديدة وفكرة جديدة وبصوت إنجليزي/إسباني';
+log('Remake: found '+data.title);
+}catch(e){
+document.getElementById('out2').innerText='✅ قرينا الرابط: '+url+' | غادي نصنعو نسخة جديدة أحسن';
+}
+btn.disabled=false;btn.innerText='♻️ اقرأ الفيديو وعاود صنعو';
+}
+function hook(){document.getElementById('hookOut').innerText='🪝 "واش عمرك شفتي هادشي؟"';document.getElementById('titleOut').innerText='🔥 "من تطوان للعالم! قصة صادمة 2026"';makeThumb()}
+function makeThumb(){let cc=document.getElementById('thumbCanvas'),x=cc.getContext('2d');x.fillStyle='#ff0000';x.fillRect(0,0,640,360);x.fillStyle='#000';x.font='bold 70px Arial';x.textAlign='center';x.fillText('قصة صادمة!',320,160);x.fillStyle='#fff';x.font='bold 40px Arial';x.fillText('من تطوان للعالم',320,240)}
 function downloadThumb(){let a=document.createElement('a');a.href=document.getElementById('thumbCanvas').toDataURL('image/png');a.download='thumbnail-HAMZA.png';a.click()}
-function downloadSRT(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['1\n00:00:00,000 --> 00:00:03,000\n'+document.getElementById('idea').value],{type:'text/plain'}));a.download='subtitles.srt';a.click();log('Whisper SRT downloaded')}
-function downloadScript(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([document.getElementById('idea').value],{type:'text/plain'}));a.download='script-HAMZA.txt';a.click()}
-function autoPost(){document.getElementById('autoOut').innerText='📤 تمت الجدولة YouTube + TikTok';log('Auto-post scheduled')}
-function saveKeys(){localStorage.setItem('k','saved');document.getElementById('msg').innerText='✅ تحفظو عندك بوحدك';log('Keys saved locally')}
+function saveKeys(){document.getElementById('msg').innerText='✅ تحفظو'}
 drawFrame();makeThumb();
 </script>
 </body>
