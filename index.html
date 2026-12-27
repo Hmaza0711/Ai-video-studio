@@ -84,7 +84,7 @@ async function extract(){
 }
 
 async function translateText(){
-  let text=document.getElementById('original').innerText;
+  let text=document.getElementById('original').value
   let lang=document.getElementById('targetLang').value;
   document.getElementById('translated').innerText='⏳ كنترجم بنفس الأسلوب...';
   try{
