@@ -3,38 +3,125 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Video Studio</title>
+<title>YouTube Translator Studio</title>
 <style>
 body{font-family:Arial;background:#0f172a;color:#fff;margin:0;padding:15px}
-h1{text-align:center;color:#38bdf8}
+h1{text-align:center;color:#f43f5e}
 .card{background:#1e293b;padding:15px;border-radius:12px;margin:12px 0}
 input,textarea,select,button{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:none;box-sizing:border-box}
 input,textarea,select{background:#0f172a;color:#fff;border:1px solid #334155}
 button{background:#0284c7;color:#fff;font-weight:bold;cursor:pointer}
-button.green{background:#16a34a}
 button.red{background:#dc2626}
+button.green{background:#16a34a}
+button.pink{background:#db2777}
+.box{background:#020617;padding:12px;border-radius:8px;white-space:pre-wrap;min-height:80px;margin-top:8px}
+img.thumb{width:100%;border-radius:12px;margin-top:10px}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:red;margin-left:5px}
 .dot.ok{background:#22c55e}
-#log{background:#020617;padding:10px;border-radius:8px;white-space:pre-wrap;min-height:80px}
-video,img.thumb{width:100%;border-radius:12px;margin-top:10px}
 </style>
 </head>
 <body>
-<h1>🎬 AI Video Studio - حمزة</h1>
-<div class="card"><b>🔌 حالة ربط الذكاءات</b><br><br><span id="dotVeo" class="dot"></span> Veo 3.1 <span id="txtVeo">غير مربوط</span><br><span id="dotEleven" class="dot"></span> ElevenLabs <span id="txtEleven">غير مربوط</span><br><span id="dotWhisper" class="dot ok"></span> Whisper مربوط ✅</div>
-<div class="card"><b>🔑 مفاتيحي</b><input id="veoKey" placeholder="Veo 3.1 Key"><input id="elevenKey" placeholder="ElevenLabs Key"><button onclick="saveKeys()">🔌 اربط كل الذكاءات</button></div>
-<div class="card" style="border:2px solid #dc2626"><b>📺 تاخد فيديو من اليوتيوب وتعاود تخدم فحالو</b><input id="youtubeUrl" placeholder="لصق رابط اليوتيوب هنا"><button class="red" onclick="loadYoutube()">📥 جيب الفيديو من اليوتيوب</button><img id="ytThumb" class="thumb" style="display:none"><div id="ytInfo"></div><textarea id="remakePrompt" rows="2" placeholder="كيفاش بغيتي تعاودو؟"></textarea><button class="green" onclick="remakeFromYoutube()">🔁 عاود صاوبو بحالو</button></div>
-<div class="card"><b>✍️ صاوب فيديو من الصفر</b><textarea id="prompt" rows="3" placeholder="مثال: فيلم قصير ديال دارجة"></textarea><select id="engine"><option value="veo">Veo 3.1</option></select><button class="green" onclick="generateVideoReal()">🎬 صنع الفيديو بالصح</button><button onclick="speak()">🔊 جرّب الصوت</button><div id="log">جاهز...</div><video id="resultVideo" controls style="display:none"></video><a id="downloadBtn" style="display:none" href="#" download="video.mp4"><button class="green">⬇️ تحميل الفيديو</button></a></div>
+<h1>📺 YouTube Translator Studio</h1>
+
+<div class="card">
+<b>🔑 المفتاح ديال Google</b>
+<input id="geminiKey" placeholder="حط Gemini Key هنا - من aistudio.google.com">
+<button onclick="saveKey()">🔌 اربط</button>
+<span id="dot" class="dot"></span> <span id="txt">غير مربوط</span>
+</div>
+
+<div class="card" style="border:2px solid #dc2626">
+<b>1️⃣ حط فيديو من اليوتيوب</b>
+<input id="youtubeUrl" placeholder="https://youtube.com/watch?v=...">
+<button class="red" onclick="extract()">📥 استخرج المحتوى بلغة الفيديو</button>
+<img id="ytThumb" class="thumb" style="display:none">
+<div id="original" class="box">هنا غادي يبان المحتوى المستخرج...</div>
+</div>
+
+<div class="card">
+<b>2️⃣ ترجم بنفس أسلوب الراوي</b>
+<select id="targetLang">
+<option value="English">الإنجليزية</option>
+<option value="French">الفرنسية</option>
+<option value="Spanish">الإسبانية</option>
+<option value="German">الألمانية</option>
+</select>
+<button class="green" onclick="translateText()">🌍 ترجم بدقة</button>
+<div id="translated" class="box">الترجمة غادي تبان هنا...</div>
+<button onclick="copyTranslated()">📋 كوبي الترجمة</button>
+<button onclick="speakTranslated()">🔊 سمع الترجمة بـ ElevenLabs</button>
+</div>
+
+<div class="card">
+<b>3️⃣ عنوان كيجلب المشاهدات</b>
+<button class="pink" onclick="makeTitles()">✍️ صاوب 5 عناوين قوية</button>
+<div id="titles" class="box">العناوين غادي يبانو هنا...</div>
+</div>
+
+<div class="card">
+<b>4️⃣ الصورة المصغرة</b>
+<input id="thumbPrompt" placeholder="شنو بغيتي فالصورة؟ مثال: وجه متفاجئ، نص كبير، ألوان قوية">
+<button class="red" onclick="makeThumb()">🖼️ صاوب الصورة المصغرة</button>
+<img id="newThumb" class="thumb" style="display:none">
+<a id="dlThumb" href="#" download="thumbnail.jpg" style="display:none"><button class="green">⬇️ تحميل الصورة المصغرة</button></a>
+</div>
+
 <script>
-function log(m){document.getElementById('log').innerText=m}
-function saveKeys(){let v=document.getElementById('veoKey').value.trim();let e=document.getElementById('elevenKey').value.trim();if(v)localStorage.setItem('VEO_KEY',v);if(e)localStorage.setItem('ELEVEN_KEY',e);updateStatus();log('✅ تسجلو المفاتيح')}
-function updateStatus(){let v=localStorage.getItem('VEO_KEY');let e=localStorage.getItem('ELEVEN_KEY');document.getElementById('dotVeo').className='dot'+(v?' ok':'');document.getElementById('txtVeo').innerText=v?'مربوط ✅':'غير مربوط';document.getElementById('dotEleven').className='dot'+(e?' ok':'');document.getElementById('txtEleven').innerText=e?'مربوط ✅':'غير مربوط';if(v)document.getElementById('veoKey').value=v;if(e)document.getElementById('elevenKey').value=e}
-function getVideoId(u){let m=u.match(/(?:v=|\/)([0-9A-Za-z_-]{11})/);return m?m[1]:null}
-async function loadYoutube(){let url=document.getElementById('youtubeUrl').value.trim();let id=getVideoId(url);if(!id){alert('رابط يوتيوب غالط');return}let t=document.getElementById('ytThumb');t.src='https://img.youtube.com/vi/'+id+'/hqdefault.jpg';t.style.display='block';log('⏳ كنجيب النص...');try{const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'youtube',youtubeUrl:url})});const d=await r.json();document.getElementById('ytInfo').innerHTML='<b>النص:</b><br>'+(d.transcript||'ما لقيناش نص');log('✅ جاب الفيديو '+id)}catch(e){log('❌ '+e.message)}}
-async function remakeFromYoutube(){let x=document.getElementById('remakePrompt').value;let url=document.getElementById('youtubeUrl').value;let id=getVideoId(url);if(!id){alert('لصق الرابط أولا');return}document.getElementById('prompt').value='Recreate YouTube video '+id+' '+x;generateVideoReal()}
-async function generateVideoReal(){let p=document.getElementById('prompt').value.trim();if(!p){alert('كتب البرومبت');return}log('⏳ كنتصل بـ Veo...');try{const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:p,engine:'veo'})});const d=await r.json();console.log(d);if(d.demo){log('⚠️ VEO_KEY مازال ما محطوط فـ Vercel');alert('حط VEO_KEY فـ Vercel')}else if(d.videoUrl){let v=document.getElementById('resultVideo');v.src=d.videoUrl;v.style.display='block';let dl=document.getElementById('downloadBtn');dl.href=d.videoUrl;dl.style.display='block';log('✅ تصنع الفيديو')}else{log('✅ وصلنا لـ Veo:\n'+JSON.stringify(d).slice(0,800))}}catch(e){log('❌ '+e.message)}}
-async function speak(){let p=document.getElementById('prompt').value||'السلام عليكم';let k=localStorage.getItem('ELEVEN_KEY');if(!k){alert('حط Eleven Key');return}log('⏳ كنولد الصوت...');try{const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/21m00Tcm4TlvDq8ikWAM',{method:'POST',headers:{'xi-api-key':k,'Content-Type':'application/json'},body:JSON.stringify({text:p,model_id:'eleven_multilingual_v2'})});if(!r.ok)throw new Error('Eleven '+r.status);const b=await r.blob();new Audio(URL.createObjectURL(b)).play();log('✅ الصوت واجد')}catch(e){log('❌ '+e.message)}}
-updateStatus();
+function saveKey(){let k=document.getElementById('geminiKey').value.trim();if(k)localStorage.setItem('GEMINI_KEY',k);update()}
+function update(){let k=localStorage.getItem('GEMINI_KEY');document.getElementById('dot').className='dot'+(k?' ok':'');document.getElementById('txt').innerText=k?'مربوط ✅':'غير مربوط';if(k)document.getElementById('geminiKey').value=k}
+function getId(u){let m=u.match(/(?:v=|\/)([0-9A-Za-z_-]{11})/);return m?m[1]:null}
+
+async function extract(){
+  let url=document.getElementById('youtubeUrl').value.trim();let id=getId(url);
+  if(!id){alert('رابط غالط');return}
+  let t=document.getElementById('ytThumb');t.src='https://img.youtube.com/vi/'+id+'/hqdefault.jpg';t.style.display='block';
+  document.getElementById('original').innerText='⏳ كنجيب المحتوى...';
+  try{
+    const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'youtube',youtubeUrl:url})});
+    const d=await r.json();document.getElementById('original').innerText=d.transcript||JSON.stringify(d);
+  }catch(e){document.getElementById('original').innerText='❌ '+e.message}
+}
+
+async function translateText(){
+  let text=document.getElementById('original').innerText;
+  let lang=document.getElementById('targetLang').value;
+  document.getElementById('translated').innerText='⏳ كنترجم بنفس الأسلوب...';
+  try{
+    const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'translate',text:text,targetLang:lang})});
+    const d=await r.json();document.getElementById('translated').innerText=d.translated||JSON.stringify(d);
+  }catch(e){document.getElementById('translated').innerText='❌ '+e.message}
+}
+
+async function makeTitles(){
+  let text=document.getElementById('translated').innerText;
+  if(text.includes('...')||text.length<20) text=document.getElementById('original').innerText;
+  let lang=document.getElementById('targetLang').value;
+  document.getElementById('titles').innerText='⏳ كنصاوب العناوين...';
+  try{
+    const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'titles',text:text,targetLang:lang})});
+    const d=await r.json();document.getElementById('titles').innerText=d.titles||JSON.stringify(d);
+  }catch(e){document.getElementById('titles').innerText='❌ '+e.message}
+}
+
+async function makeThumb(){
+  let p=document.getElementById('thumbPrompt').value||document.getElementById('titles').innerText.slice(0,100);
+  try{
+    const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'thumbnail',text:p})});
+    const d=await r.json();
+    let img=document.getElementById('newThumb');img.src=d.imageUrl;img.style.display='block';
+    let dl=document.getElementById('dlThumb');dl.href=d.imageUrl;dl.style.display='block';
+  }catch(e){alert(e.message)}
+}
+
+function copyTranslated(){navigator.clipboard.writeText(document.getElementById('translated').innerText);alert('تكوبيات ✅')}
+async function speakTranslated(){
+  let text=document.getElementById('translated').innerText;
+  let k=localStorage.getItem('ELEVEN_KEY')||prompt('حط ElevenLabs Key');
+  if(!k)return;localStorage.setItem('ELEVEN_KEY',k);
+  const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/21m00Tcm4TlvDq8ikWAM',{method:'POST',headers:{'xi-api-key':k,'Content-Type':'application/json'},body:JSON.stringify({text:text.slice(0,500),model_id:'eleven_multilingual_v2'})});
+  const b=await r.blob();new Audio(URL.createObjectURL(b)).play();
+}
+update();
 </script>
 </body>
 </html>
