@@ -16,17 +16,25 @@ export default async function handler(req,res){
   let id = youtubeUrl.match(/(?:v=|\/)([0-9A-Za-z_-]{11})/)?.[1];
   if(!id) return res.status(400).json({error:'رابط غالط'});
   try{
-    const r = await fetch(`https://yt.lemnoslife.com/noKey/transcript?videoId=${id}`);
-    const d = await r.json();
+    const headers = {'User-Agent':'Mozilla/5.0'};
+    const listRes = await fetch(`https://www.youtube.com/api/timedtext?v=${id}&type=list`, {headers});
+    const listXml = await listRes.text();
+    let lang = 'ar';
+    if(listXml.includes('lang_code="en"')) lang='en';
+    if(listXml.includes('lang_code="ar"')) lang='ar';
+    const trackRes = await fetch(`https://www.youtube.com/api/timedtext?v=${id}&lang=${lang}&fmt=json3`, {headers});
+    const trackData = await trackRes.json();
     let transcript = '';
-    if(d && d.transcript) transcript = d.transcript.map(t=>t.text).join(' ').slice(0,3000);
-    if(!transcript) {
-      const tr = await fetch(`https://www.youtube.com/api/timedtext?v=${id}&lang=ar`);
-      const xml = await tr.text();
+    if(trackData && trackData.events){
+      transcript = trackData.events.map(e=> e.segs ? e.segs.map(s=>s.utf8).join('') : '').join(' ').replace(/\s+/g,' ').slice(0,3000);
+    }
+    if(!transcript || transcript.length<20){
+      const xmlRes = await fetch(`https://www.youtube.com/api/timedtext?v=${id}&lang=${lang}`, {headers});
+      const xml = await xmlRes.text();
       transcript = xml.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,3000);
     }
-    if(!transcript || transcript.length<20) transcript = 'فيديو يوتيوب '+id+' - لم نجد نص، جرب فيديو آخر فيه ترجمة';
-    return res.status(200).json({success:true, videoId:id, transcript});
+    if(!transcript || transcript.length<20) transcript = 'لم نجد نص لهذا الفيديو، جرب فيديو آخر فيه ترجمة، أو لصق النص بيدك فالخانة لتحت';
+    return res.status(200).json({success:true, videoId:id, transcript, lang});
   }catch(e){ return res.status(500).json({error:e.message}); }
 }
 
