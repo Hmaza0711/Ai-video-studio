@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Video Studio - Hamza</title>
+<style>
+body{background:#0a0a0a;color:#fff;font-family:Arial;padding:20px}
+h1{color:#ff0000;text-align:center}
+input,select,textarea{width:100%;padding:12px;margin:10px 0;border-radius:10px;background:#222;color:#fff;border:1px solid #333}
+button{background:#ff0000;color:#fff;border:none;padding:14px;border-radius:30px;width:100%;font-weight:bold;margin:5px 0}
+.card{background:#1a1a1a;padding:15px;border-radius:15px;margin:10px 0}
+</style>
+</head>
+<body>
+<h1>🎬 AI Video Studio - Hamza</h1>
+<div class="card">
+<label>الفكرة ديالك</label>
+<textarea id="idea" rows="3" placeholder="قصة واحد من تطوان مشا لطنجة ونجح..."></textarea>
+<select id="lang"><option>الدارجة المغربية</option><option>العربية الفصحى</option><option>English</option><option>Español</option><option>Français</option></select>
+<select id="style"><option>فيلم واقعي</option><option>أنمي</option><option>3D</option></select>
+<select id="size"><option>YouTube 16:9</option><option>TikTok 9:16</option></select>
+<button onclick="build()">🚀 ابنِ لي الفيديو</button>
+<p id="out"></p>
+</div>
+<div class="card">
+<h3>🔗 خاصية إعادة صنع فيديو</h3>
+<input id="url" placeholder="حط رابط أي فيديو YouTube ولا TikTok">
+<button onclick="remake()">♻️ عاود صنعو بشخصيات جديدة</button>
+<p id="out2"></p>
+</div>
+<div class="card">
+<h3>⚙️ الإعدادات - API ديالي</h3>
+<input id="key" type="password" placeholder="ElevenLabs API Key ديالك">
+<button onclick="save()">حفظ المفتاح</button>
+<p id="msg"></p>
+</div>
+<script>
+function save(){localStorage.setItem('elevenkey',document.getElementById('key').value);document.getElementById('msg').innerText='✅ تحفظ المفتاح عندك بوحدك';}
+function build(){document.getElementById('out').innerText='✅ الفكرة وصلات: '+document.getElementById('idea').value+' - غادي نبنيو ليك الفيديو بالصوت والترجمة والعلامة المائية HAMZA STUDIO';}
+function remake(){document.getElementById('out2').innerText='✅ غادي نقراو الفيديو ونعاودو نصنعوه أحسن بشخصيات جديدة وفكرة جديدة';}
+</script>
+</body>
+</html>
