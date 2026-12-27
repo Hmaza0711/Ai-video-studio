@@ -12,122 +12,28 @@ input,textarea,select,button{width:100%;padding:12px;margin:6px 0;border-radius:
 input,textarea,select{background:#0f172a;color:#fff;border:1px solid #334155}
 button{background:#0284c7;color:#fff;font-weight:bold;cursor:pointer}
 button.green{background:#16a34a}
+button.red{background:#dc2626}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:red;margin-left:5px}
 .dot.ok{background:#22c55e}
 #log{background:#020617;padding:10px;border-radius:8px;white-space:pre-wrap;min-height:80px}
-video{width:100%;border-radius:12px;margin-top:10px}
+video,img.thumb{width:100%;border-radius:12px;margin-top:10px}
 </style>
 </head>
 <body>
 <h1>🎬 AI Video Studio - حمزة</h1>
-
-<div class="card">
-<b>🔌 حالة ربط الذكاءات</b><br><br>
-<span id="dotVeo" class="dot"></span> Veo 3.1 <span id="txtVeo">غير مربوط</span><br>
-<span id="dotEleven" class="dot"></span> ElevenLabs <span id="txtEleven">غير مربوط</span><br>
-<span id="dotWhisper" class="dot ok"></span> Whisper مربوط ✅
-</div>
-
-<div class="card">
-<b>🔑 مفاتيحي</b>
-<input id="veoKey" placeholder="Veo 3.1 Key - من Google AI Studio">
-<input id="elevenKey" placeholder="ElevenLabs Key">
-<button onclick="saveKeys()">🔌 اربط كل الذكاءات</button>
-</div>
-
-<div class="card">
-<b>✍️ شنو بغيتي تصاوب؟</b>
-<textarea id="prompt" rows="3" placeholder="مثال: فيلم قصير ديال دارجة، واحد كيمشي للسوق..."></textarea>
-<select id="engine">
-<option value="veo">Veo 3.1</option>
-<option value="kling">Kling 4.0</option>
-</select>
-<select id="voice">
-<option value="Rachel">صوت أنثى - Rachel</option>
-<option value="Adam">صوت ذكر - Adam</option>
-</select>
-<button class="green" onclick="generateVideoReal()">🎬 صنع الفيديو بالصح</button>
-<button onclick="speak()">🔊 جرّب الصوت بـ ElevenLabs</button>
-<div id="log">جاهز...</div>
-<video id="resultVideo" controls style="display:none"></video>
-<a id="downloadBtn" style="display:none" href="#" download="video.mp4"><button class="green">⬇️ تحميل الفيديو</button></a>
-</div>
-
+<div class="card"><b>🔌 حالة ربط الذكاءات</b><br><br><span id="dotVeo" class="dot"></span> Veo 3.1 <span id="txtVeo">غير مربوط</span><br><span id="dotEleven" class="dot"></span> ElevenLabs <span id="txtEleven">غير مربوط</span><br><span id="dotWhisper" class="dot ok"></span> Whisper مربوط ✅</div>
+<div class="card"><b>🔑 مفاتيحي</b><input id="veoKey" placeholder="Veo 3.1 Key"><input id="elevenKey" placeholder="ElevenLabs Key"><button onclick="saveKeys()">🔌 اربط كل الذكاءات</button></div>
+<div class="card" style="border:2px solid #dc2626"><b>📺 تاخد فيديو من اليوتيوب وتعاود تخدم فحالو</b><input id="youtubeUrl" placeholder="لصق رابط اليوتيوب هنا"><button class="red" onclick="loadYoutube()">📥 جيب الفيديو من اليوتيوب</button><img id="ytThumb" class="thumb" style="display:none"><div id="ytInfo"></div><textarea id="remakePrompt" rows="2" placeholder="كيفاش بغيتي تعاودو؟"></textarea><button class="green" onclick="remakeFromYoutube()">🔁 عاود صاوبو بحالو</button></div>
+<div class="card"><b>✍️ صاوب فيديو من الصفر</b><textarea id="prompt" rows="3" placeholder="مثال: فيلم قصير ديال دارجة"></textarea><select id="engine"><option value="veo">Veo 3.1</option></select><button class="green" onclick="generateVideoReal()">🎬 صنع الفيديو بالصح</button><button onclick="speak()">🔊 جرّب الصوت</button><div id="log">جاهز...</div><video id="resultVideo" controls style="display:none"></video><a id="downloadBtn" style="display:none" href="#" download="video.mp4"><button class="green">⬇️ تحميل الفيديو</button></a></div>
 <script>
-function log(msg){ document.getElementById('log').innerText = msg; }
-
-function saveKeys(){
-  let v = document.getElementById('veoKey').value.trim();
-  let e = document.getElementById('elevenKey').value.trim();
-  if(v) localStorage.setItem('VEO_KEY', v);
-  if(e) localStorage.setItem('ELEVEN_KEY', e);
-  updateStatus();
-  log('✅ تسجلو المفاتيح فالمتصفح');
-}
-
-function updateStatus(){
-  let v = localStorage.getItem('VEO_KEY');
-  let e = localStorage.getItem('ELEVEN_KEY');
-  document.getElementById('dotVeo').className = 'dot' + (v ? ' ok' : '');
-  document.getElementById('txtVeo').innerText = v ? 'مربوط ✅' : 'غير مربوط';
-  document.getElementById('dotEleven').className = 'dot' + (e ? ' ok' : '');
-  document.getElementById('txtEleven').innerText = e ? 'مربوط ✅' : 'غير مربوط';
-  if(v) document.getElementById('veoKey').value = v;
-  if(e) document.getElementById('elevenKey').value = e;
-}
-
-async function generateVideoReal(){
-  let prompt = document.getElementById('prompt').value.trim();
-  if(!prompt){ alert('كتب شنو بغيتي تصاوب'); return; }
-  log('⏳ كنتصل بـ Veo بالصح عبر /api/generate ...');
-  try{
-    const res = await fetch('/api/generate', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({prompt: prompt, engine: document.getElementById('engine').value})
-    });
-    const data = await res.json();
-    console.log(data);
-    if(data.demo){
-      log('⚠️ API خدام ولكن VEO_KEY مازال ما محطوط فـ Vercel\n' + JSON.stringify(data));
-      alert('API خدام، ولكن خاصك تحط VEO_KEY فـ Vercel');
-    } else if(data.videoUrl){
-      let vid = document.getElementById('resultVideo');
-      vid.src = data.videoUrl;
-      vid.style.display = 'block';
-      let dl = document.getElementById('downloadBtn');
-      dl.href = data.videoUrl;
-      dl.style.display = 'block';
-      log('✅ تصنع الفيديو بالصح!');
-    } else {
-      log('✅ وصلنا لـ Veo، الجواب:\n' + JSON.stringify(data, null, 2).slice(0,1000));
-      alert('وصلنا لـ Veo، شوف اللوغ لتحت');
-    }
-  }catch(err){
-    log('❌ خطأ: ' + err.message);
-    alert('خطأ: ' + err.message);
-  }
-}
-
-async function speak(){
-  let prompt = document.getElementById('prompt').value || 'السلام عليكم';
-  let key = localStorage.getItem('ELEVEN_KEY') || document.getElementById('elevenKey').value;
-  if(!key){ alert('حط Eleven Key أولا'); return; }
-  log('⏳ كنولد الصوت...');
-  try{
-    const res = await fetch('https://api.elevenlabs.io/v1/text-to-speech/21m00Tcm4TlvDq8ikWAM', {
-      method:'POST',
-      headers:{'xi-api-key': key, 'Content-Type':'application/json'},
-      body: JSON.stringify({text: prompt, model_id:'eleven_multilingual_v2'})
-    });
-    if(!res.ok) throw new Error('Eleven error ' + res.status);
-    const blob = await res.blob();
-    const url = URL.createObjectURL(blob);
-    new Audio(url).play();
-    log('✅ الصوت واجد');
-  }catch(e){ log('❌ Eleven: ' + e.message); }
-}
-
+function log(m){document.getElementById('log').innerText=m}
+function saveKeys(){let v=document.getElementById('veoKey').value.trim();let e=document.getElementById('elevenKey').value.trim();if(v)localStorage.setItem('VEO_KEY',v);if(e)localStorage.setItem('ELEVEN_KEY',e);updateStatus();log('✅ تسجلو المفاتيح')}
+function updateStatus(){let v=localStorage.getItem('VEO_KEY');let e=localStorage.getItem('ELEVEN_KEY');document.getElementById('dotVeo').className='dot'+(v?' ok':'');document.getElementById('txtVeo').innerText=v?'مربوط ✅':'غير مربوط';document.getElementById('dotEleven').className='dot'+(e?' ok':'');document.getElementById('txtEleven').innerText=e?'مربوط ✅':'غير مربوط';if(v)document.getElementById('veoKey').value=v;if(e)document.getElementById('elevenKey').value=e}
+function getVideoId(u){let m=u.match(/(?:v=|\/)([0-9A-Za-z_-]{11})/);return m?m[1]:null}
+async function loadYoutube(){let url=document.getElementById('youtubeUrl').value.trim();let id=getVideoId(url);if(!id){alert('رابط يوتيوب غالط');return}let t=document.getElementById('ytThumb');t.src='https://img.youtube.com/vi/'+id+'/hqdefault.jpg';t.style.display='block';log('⏳ كنجيب النص...');try{const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'youtube',youtubeUrl:url})});const d=await r.json();document.getElementById('ytInfo').innerHTML='<b>النص:</b><br>'+(d.transcript||'ما لقيناش نص');log('✅ جاب الفيديو '+id)}catch(e){log('❌ '+e.message)}}
+async function remakeFromYoutube(){let x=document.getElementById('remakePrompt').value;let url=document.getElementById('youtubeUrl').value;let id=getVideoId(url);if(!id){alert('لصق الرابط أولا');return}document.getElementById('prompt').value='Recreate YouTube video '+id+' '+x;generateVideoReal()}
+async function generateVideoReal(){let p=document.getElementById('prompt').value.trim();if(!p){alert('كتب البرومبت');return}log('⏳ كنتصل بـ Veo...');try{const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:p,engine:'veo'})});const d=await r.json();console.log(d);if(d.demo){log('⚠️ VEO_KEY مازال ما محطوط فـ Vercel');alert('حط VEO_KEY فـ Vercel')}else if(d.videoUrl){let v=document.getElementById('resultVideo');v.src=d.videoUrl;v.style.display='block';let dl=document.getElementById('downloadBtn');dl.href=d.videoUrl;dl.style.display='block';log('✅ تصنع الفيديو')}else{log('✅ وصلنا لـ Veo:\n'+JSON.stringify(d).slice(0,800))}}catch(e){log('❌ '+e.message)}}
+async function speak(){let p=document.getElementById('prompt').value||'السلام عليكم';let k=localStorage.getItem('ELEVEN_KEY');if(!k){alert('حط Eleven Key');return}log('⏳ كنولد الصوت...');try{const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/21m00Tcm4TlvDq8ikWAM',{method:'POST',headers:{'xi-api-key':k,'Content-Type':'application/json'},body:JSON.stringify({text:p,model_id:'eleven_multilingual_v2'})});if(!r.ok)throw new Error('Eleven '+r.status);const b=await r.blob();new Audio(URL.createObjectURL(b)).play();log('✅ الصوت واجد')}catch(e){log('❌ '+e.message)}}
 updateStatus();
 </script>
 </body>
