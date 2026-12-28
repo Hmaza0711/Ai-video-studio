@@ -54,14 +54,25 @@ label{font-weight:bold}
 <h3>✅ الترجمة</h3>
 <textarea id="translated" placeholder="الترجمة غادي تبان هنا..."></textarea>
 
-<h3>🔊 الصوت - اختار الصوت ديالك</h3>
-<label>الصوت</label>
+<h3>🔊 الصوت - اختار الملقي ديال القصة</h3>
+<label>نوع الملقي</label>
+<select id="narrator" onchange="applyNarrator()">
+<option value="male">👨 راوي قصص - رجل عميق</option>
+<option value="female">👩 راوية - مرأة</option>
+<option value="kids">🧒 راوي أطفال</option>
+<option value="horror">👻 راوي رعب وغموض</option>
+<option value="custom">🎛️ صوت مخصص</option>
+</select>
+<label>الصوت من الجهاز</label>
 <select id="voiceSelect"><option>جاري تحميل الأصوات...</option></select>
-<label>السرعة: <span id="rateVal">1</span></label>
-<input type="range" id="rate" min="0.5" max="1.5" step="0.1" value="1" oninput="document.getElementById('rateVal').innerText=this.value">
-<label>النبرة: <span id="pitchVal">1</span></label>
-<input type="range" id="pitch" min="0.5" max="1.8" step="0.1" value="1" oninput="document.getElementById('pitchVal').innerText=this.value">
+<label>السرعة: <span id="rateVal">0.95</span></label>
+<input type="range" id="rate" min="0.5" max="1.5" step="0.05" value="0.95" oninput="document.getElementById('rateVal').innerText=this.value">
+<label>النبرة: <span id="pitchVal">0.8</span></label>
+<input type="range" id="pitch" min="0.3" max="1.8" step="0.05" value="0.8" oninput="document.getElementById('pitchVal').innerText=this.value">
 <button onclick="speakTranslated()">🔊 اسمع الترجمة بالصوت</button>
+<button class="blue" onclick="translateAndSpeak()">🌍 ترجم واسمع مباشرة</button>
+<button class="blue" onclick="downloadVoice()">⬇️ تحميل الصوت المترجم MP3</button>
+<p id="dlMsg"></p>
 <button class="red" onclick="speechSynthesis.cancel()">⏹️ وقف الصوت</button>
 
 <h3>🎤 سجل صوتك الخاص</h3>
@@ -153,6 +164,7 @@ function loadVoices(){
   if(!voices.length) return;
   const sel = document.getElementById('voiceSelect');
   sel.innerHTML = voices.map((v,i)=>`<option value="${i}">${v.name} - ${v.lang}</option>`).join('');
+  applyNarrator();
 }
 if('speechSynthesis' in window){
   speechSynthesis.onvoiceschanged = loadVoices;
@@ -161,9 +173,36 @@ if('speechSynthesis' in window){
   setTimeout(loadVoices, 1500);
 }
 
+function applyNarrator(){
+  const type = document.getElementById('narrator').value;
+  const presets = {
+    male:   {rate:0.95, pitch:0.8},
+    female: {rate:0.98, pitch:1.25},
+    kids:   {rate:1.1,  pitch:1.6},
+    horror: {rate:0.82, pitch:0.55},
+    custom: {rate:1,    pitch:1}
+  };
+  const p = presets[type] || presets.male;
+  document.getElementById('rate').value = p.rate;
+  document.getElementById('pitch').value = p.pitch;
+  document.getElementById('rateVal').innerText = p.rate;
+  document.getElementById('pitchVal').innerText = p.pitch;
+  pickVoiceByType(type);
+}
+
+function pickVoiceByType(type){
+  const voices = speechSynthesis.getVoices();
+  if(!voices.length) return;
+  let v = null;
+  if(type === 'female') v = voices.find(x=>/female|zira|samantha|karen|moira/i.test(x.name)) || voices.find(x=>x.lang.startsWith('ar'));
+  else if(type === 'male') v = voices.find(x=>/male|david|daniel|alex/i.test(x.name)) || voices.find(x=>x.lang.startsWith('en'));
+  else v = voices[0];
+  if(v) document.getElementById('voiceSelect').value = voices.indexOf(v);
+}
+
 function speakTranslated(){
-  const text = document.getElementById('translated').value;
-  if(!text) return alert('ترجم أولا');
+  const text = document.getElementById('translated').value.trim();
+  if(!text) return alert('الترجمة خاوية، ترجم أولا');
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   const voices = speechSynthesis.getVoices();
@@ -175,6 +214,40 @@ function speakTranslated(){
   u.rate = parseFloat(document.getElementById('rate').value);
   u.pitch = parseFloat(document.getElementById('pitch').value);
   speechSynthesis.speak(u);
+}
+
+async function translateAndSpeak(){
+  await translateText();
+  setTimeout(speakTranslated, 800);
+}
+
+async function downloadVoice(){
+  const text = document.getElementById('translated').value.trim();
+  const msg = document.getElementById('dlMsg');
+  if(!text) return alert('ترجم أولا عاد حمل الصوت');
+  const lang = document.getElementById('lang').value;
+  const tlMap = {'English':'en','French':'fr','Spanish':'es','Arabic':'ar','Darija':'ar'};
+  const tl = tlMap[lang] || 'en';
+  msg.innerText = '⏳ جاري تجهيز الصوت...';
+  try{
+    const chunks = [];
+    for(let i=0;i<text.length;i+=180) chunks.push(text.slice(i,i+180));
+    const blobs = [];
+    for(const c of chunks){
+      const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=${tl}&client=tw-ob&q=${encodeURIComponent(c)}`;
+      const r = await fetch(url);
+      if(!r.ok) throw new Error('فشل تحميل جزء من الصوت');
+      blobs.push(await r.blob());
+    }
+    const blob = new Blob(blobs,{type:'audio/mpeg'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'voice-story.mp3';
+    a.click();
+    msg.innerText = '✅ تم تحميل الصوت voice-story.mp3';
+  }catch(e){
+    msg.innerText = '❌ غلط فالتحميل: '+e.message+' - جرب نص أقصر';
+  }
 }
 
 let recorder, chunks=[];
@@ -194,6 +267,8 @@ async function startRec(){
   }catch(e){ document.getElementById('recMsg').innerText = '❌ الميكرو مرفوض: '+e.message; }
 }
 function stopRec(){ if(recorder) recorder.stop(); }
+
+applyNarrator();
 </script>
 </body>
 </html>
