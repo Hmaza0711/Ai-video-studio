@@ -28,8 +28,9 @@ label{font-weight:bold}
 
 <div class="box">
 <h3>🎬 رابط يوتيوب</h3>
-<input id="yt" placeholder="لصق رابط يوتيوب">
+<input id="yt" dir="ltr" placeholder="https://www.youtube.com/watch?v=...">
 <button class="blue" onclick="checkYT()">تحقق من الرابط</button>
+<button class="blue" onclick="getTranscript()">📥 استخراج النص من يوتيوب مباشرة</button>
 <p id="ytMsg"></p>
 </div>
 
@@ -78,10 +79,7 @@ label{font-weight:bold}
 </div>
 
 <script>
-function saveKey(){
-  localStorage.setItem('GEMINI_KEY', document.getElementById('apiKey').value.trim());
-  checkKey();
-}
+function saveKey(){ localStorage.setItem('GEMINI_KEY', document.getElementById('apiKey').value.trim()); checkKey(); }
 function checkKey(){
   const k = localStorage.getItem('GEMINI_KEY');
   document.getElementById('dot').className = 'dot' + (k ? ' on' : '');
@@ -97,6 +95,22 @@ async function checkYT(){
     const d = await r.json();
     document.getElementById('ytMsg').innerText = d.transcript || d.error;
   }catch(e){ document.getElementById('ytMsg').innerText = 'غلط فالاتصال: '+e.message; }
+}
+
+async function getTranscript(){
+  const url = document.getElementById('yt').value;
+  const msg = document.getElementById('ytMsg');
+  msg.innerText = '⏳ جاري استخراج النص...';
+  try{
+    const r = await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'transcript',youtubeUrl:url})});
+    const d = await r.json();
+    if(d.transcript){
+      document.getElementById('original').value = d.transcript;
+      msg.innerText = '✅ تم استخراج النص، دابا ضغط ترجم';
+    } else {
+      msg.innerText = '❌ ' + d.error;
+    }
+  }catch(e){ msg.innerText = '❌ غلط: '+e.message; }
 }
 
 async function translateText(){
