@@ -3,126 +3,183 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>YouTube Translator Studio</title>
+<title>مترجم يوتيوب بالصوت - حمزة</title>
 <style>
 body{font-family:Arial;background:#0f172a;color:#fff;margin:0;padding:15px}
-h1{text-align:center;color:#f43f5e}
-.card{background:#1e293b;padding:15px;border-radius:12px;margin:12px 0}
-input,textarea,select,button{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:none;box-sizing:border-box}
-input,textarea,select{background:#0f172a;color:#fff;border:1px solid #334155}
-button{background:#0284c7;color:#fff;font-weight:bold;cursor:pointer}
-button.red{background:#dc2626}
-button.green{background:#16a34a}
-button.pink{background:#db2777}
-.box{background:#020617;padding:12px;border-radius:8px;white-space:pre-wrap;min-height:80px;margin-top:8px}
-img.thumb{width:100%;border-radius:12px;margin-top:10px}
-.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:red;margin-left:5px}
-.dot.ok{background:#22c55e}
+.box{background:#1e293b;padding:15px;border-radius:15px;margin-bottom:15px}
+input,textarea,select,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:none;font-size:16px;box-sizing:border-box}
+button{background:#22c55e;color:#000;font-weight:bold;cursor:pointer}
+button.blue{background:#38bdf8}
+button.red{background:#f87171}
+textarea{min-height:120px}
+label{font-weight:bold}
+.dot{width:12px;height:12px;border-radius:50%;background:red;display:inline-block}
+.dot.on{background:#22c55e}
 </style>
 </head>
 <body>
-<h1>📺 YouTube Translator Studio</h1>
 
-<div class="card">
-<b>🔑 المفتاح ديال Google</b>
-<input id="geminiKey" placeholder="حط Gemini Key هنا - من aistudio.google.com">
-<button onclick="saveKey()">🔌 اربط</button>
-<span id="dot" class="dot"></span> <span id="txt">غير مربوط</span>
+<div class="box">
+<h3>🔑 ربط المفتاح</h3>
+<span class="dot" id="dot"></span> <span id="keyStatus">غير مربوط</span>
+<input id="apiKey" placeholder="حط مفتاح Google Gemini هنا">
+<button onclick="saveKey()">اربط</button>
 </div>
 
-<div class="card" style="border:2px solid #dc2626">
-<b>1️⃣ حط فيديو من اليوتيوب</b>
-<input id="youtubeUrl" placeholder="https://youtube.com/watch?v=...">
-<button class="red" onclick="extract()">📥 استخرج المحتوى بلغة الفيديو</button>
-<img id="ytThumb" class="thumb" style="display:none">
-<b>لصق هنا النص المكتوب المستخرج من الفيديو:</b>
-<textarea id="original" rows="8" placeholder="لصق هنا النص ديال الفيديو اللي كوبيتي من YouTube..."></textarea>
+<div class="box">
+<h3>🎬 رابط يوتيوب</h3>
+<input id="yt" placeholder="لصق رابط يوتيوب">
+<button class="blue" onclick="checkYT()">تحقق من الرابط</button>
+<p id="ytMsg"></p>
 </div>
 
-<div class="card">
-<b>2️⃣ ترجم بنفس أسلوب الراوي</b>
-<select id="targetLang">
-<option value="English">الإنجليزية</option>
-<option value="French">الفرنسية</option>
-<option value="Spanish">الإسبانية</option>
-<option value="German">الألمانية</option>
+<div class="box">
+<h3>📝 النص الأصلي</h3>
+<textarea id="original" placeholder="لصق النص هنا..."></textarea>
+<label>اللغة المستهدفة</label>
+<select id="lang">
+<option>English</option>
+<option>French</option>
+<option>Spanish</option>
+<option>Arabic</option>
+<option>Darija</option>
 </select>
-<button class="green" onclick="translateText()">🌍 ترجم بدقة</button>
-<div id="translated" class="box">الترجمة غادي تبان هنا...</div>
-<button onclick="copyTranslated()">📋 كوبي الترجمة</button>
-<button onclick="speakTranslated()">🔊 سمع الترجمة بـ ElevenLabs</button>
+<button onclick="translateText()">🌍 ترجم بدقة</button>
+<button class="blue" onclick="makeTitles()">🔥 إنشاء عناوين</button>
+<p id="status"></p>
 </div>
 
-<div class="card">
-<b>3️⃣ عنوان كيجلب المشاهدات</b>
-<button class="pink" onclick="makeTitles()">✍️ صاوب 5 عناوين قوية</button>
-<div id="titles" class="box">العناوين غادي يبانو هنا...</div>
+<div class="box">
+<h3>✅ الترجمة</h3>
+<textarea id="translated" placeholder="الترجمة غادي تبان هنا..."></textarea>
+
+<h3>🔊 الصوت - اختار الصوت ديالك</h3>
+<label>الصوت</label>
+<select id="voiceSelect"><option>جاري تحميل الأصوات...</option></select>
+<label>السرعة: <span id="rateVal">1</span></label>
+<input type="range" id="rate" min="0.5" max="1.5" step="0.1" value="1" oninput="document.getElementById('rateVal').innerText=this.value">
+<label>النبرة: <span id="pitchVal">1</span></label>
+<input type="range" id="pitch" min="0.5" max="1.8" step="0.1" value="1" oninput="document.getElementById('pitchVal').innerText=this.value">
+<button onclick="speakTranslated()">🔊 اسمع الترجمة بالصوت</button>
+<button class="red" onclick="speechSynthesis.cancel()">⏹️ وقف الصوت</button>
+
+<h3>🎤 سجل صوتك الخاص</h3>
+<button class="blue" onclick="startRec()">🎤 سجل صوتي</button>
+<button class="red" onclick="stopRec()">⏹️ وقف التسجيل</button>
+<audio id="myAudio" controls style="width:100%;margin-top:10px"></audio>
+<p id="recMsg"></p>
 </div>
 
-<div class="card">
-<b>4️⃣ الصورة المصغرة</b>
-<input id="thumbPrompt" placeholder="شنو بغيتي فالصورة؟ مثال: وجه متفاجئ، نص كبير، ألوان قوية">
-<button class="red" onclick="makeThumb()">🖼️ صاوب الصورة المصغرة</button>
-<img id="newThumb" class="thumb" style="display:none">
-<a id="dlThumb" href="#" download="thumbnail.jpg" style="display:none"><button class="green">⬇️ تحميل الصورة المصغرة</button></a>
+<div class="box">
+<h3>🖼️ صورة مصغرة</h3>
+<button onclick="makeThumb()">إنشاء صورة مصغرة</button>
+<img id="thumb" style="width:100%;border-radius:10px;margin-top:10px">
+<p id="titlesOut" style="white-space:pre-wrap"></p>
 </div>
 
 <script>
-function saveKey(){let k=document.getElementById('geminiKey').value.trim();if(k)localStorage.setItem('GEMINI_KEY',k);update()}
-function update(){let k=localStorage.getItem('GEMINI_KEY');document.getElementById('dot').className='dot'+(k?' ok':'');document.getElementById('txt').innerText=k?'مربوط ✅':'غير مربوط';if(k)document.getElementById('geminiKey').value=k}
-function getId(u){let m=u.match(/(?:v=|\/)([0-9A-Za-z_-]{11})/);return m?m[1]:null}
+function saveKey(){
+  localStorage.setItem('GEMINI_KEY', document.getElementById('apiKey').value.trim());
+  checkKey();
+}
+function checkKey(){
+  const k = localStorage.getItem('GEMINI_KEY');
+  document.getElementById('dot').className = 'dot' + (k ? ' on' : '');
+  document.getElementById('keyStatus').innerText = k ? 'مربوط ✅' : 'غير مربوط';
+  if(k) document.getElementById('apiKey').value = k;
+}
+checkKey();
 
-async function extract(){
-  let url=document.getElementById('youtubeUrl').value.trim();let id=getId(url);
-  if(!id){alert('رابط غالط');return}
-  let t=document.getElementById('ytThumb');t.src='https://img.youtube.com/vi/'+id+'/hqdefault.jpg';t.style.display='block';
-  document.getElementById('original').innerText='⏳ كنجيب المحتوى...';
+async function checkYT(){
   try{
-    const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'youtube',youtubeUrl:url})});
-    const d=await r.json();document.getElementById('original').innerText=d.transcript||JSON.stringify(d);
-  }catch(e){document.getElementById('original').innerText='❌ '+e.message}
+    const url = document.getElementById('yt').value;
+    const r = await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'youtube',youtubeUrl:url})});
+    const d = await r.json();
+    document.getElementById('ytMsg').innerText = d.transcript || d.error;
+  }catch(e){ document.getElementById('ytMsg').innerText = 'غلط فالاتصال: '+e.message; }
 }
 
 async function translateText(){
-  let text=document.getElementById('original').value
-  let lang=document.getElementById('targetLang').value;
-  document.getElementById('translated').innerText='⏳ كنترجم بنفس الأسلوب...';
+  const text = document.getElementById('original').value;
+  const lang = document.getElementById('lang').value;
+  const key = localStorage.getItem('GEMINI_KEY');
+  const st = document.getElementById('status');
+  if(!text) return alert('لصق النص أولا');
+  st.innerText = '⏳ جاري الترجمة...';
   try{
-    const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'translate',text:text,targetLang:lang})});
-    const d=await r.json();document.getElementById('translated').innerText=d.translated||JSON.stringify(d);
-  }catch(e){document.getElementById('translated').innerText='❌ '+e.message}
+    const r = await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'translate',text:text,targetLang:lang,clientKey:key})});
+    const d = await r.json();
+    document.getElementById('translated').value = d.translated || d.error;
+    st.innerText = d.translated ? '✅ تمت الترجمة' : '❌ '+d.error;
+  }catch(e){ st.innerText = '❌ غلط: '+e.message; }
 }
 
 async function makeTitles(){
-  let text=document.getElementById('translated').innerText;
-  if(text.includes('...')||text.length<20) text=document.getElementById('original').innerText;
-  let lang=document.getElementById('targetLang').value;
-  document.getElementById('titles').innerText='⏳ كنصاوب العناوين...';
   try{
-    const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'titles',text:text,targetLang:lang})});
-    const d=await r.json();document.getElementById('titles').innerText=d.titles||JSON.stringify(d);
-  }catch(e){document.getElementById('titles').innerText='❌ '+e.message}
+    const text = document.getElementById('original').value;
+    const lang = document.getElementById('lang').value;
+    const key = localStorage.getItem('GEMINI_KEY');
+    const r = await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'titles',text:text,targetLang:lang,clientKey:key})});
+    const d = await r.json();
+    document.getElementById('titlesOut').innerText = d.titles || d.error;
+  }catch(e){ document.getElementById('titlesOut').innerText = 'غلط: '+e.message; }
 }
 
 async function makeThumb(){
-  let p=document.getElementById('thumbPrompt').value||document.getElementById('titles').innerText.slice(0,100);
   try{
-    const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'thumbnail',text:p})});
-    const d=await r.json();
-    let img=document.getElementById('newThumb');img.src=d.imageUrl;img.style.display='block';
-    let dl=document.getElementById('dlThumb');dl.href=d.imageUrl;dl.style.display='block';
-  }catch(e){alert(e.message)}
+    const text = document.getElementById('original').value;
+    const r = await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'thumbnail',text:text})});
+    const d = await r.json();
+    document.getElementById('thumb').src = d.imageUrl;
+  }catch(e){ alert('غلط: '+e.message); }
 }
 
-function copyTranslated(){navigator.clipboard.writeText(document.getElementById('translated').innerText);alert('تكوبيات ✅')}
-async function speakTranslated(){
-  let text=document.getElementById('translated').innerText;
-  let k=localStorage.getItem('ELEVEN_KEY')||prompt('حط ElevenLabs Key');
-  if(!k)return;localStorage.setItem('ELEVEN_KEY',k);
-  const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/21m00Tcm4TlvDq8ikWAM',{method:'POST',headers:{'xi-api-key':k,'Content-Type':'application/json'},body:JSON.stringify({text:text.slice(0,500),model_id:'eleven_multilingual_v2'})});
-  const b=await r.blob();new Audio(URL.createObjectURL(b)).play();
+function loadVoices(){
+  const voices = speechSynthesis.getVoices();
+  if(!voices.length) return;
+  const sel = document.getElementById('voiceSelect');
+  sel.innerHTML = voices.map((v,i)=>`<option value="${i}">${v.name} - ${v.lang}</option>`).join('');
 }
-update();
+if('speechSynthesis' in window){
+  speechSynthesis.onvoiceschanged = loadVoices;
+  loadVoices();
+  setTimeout(loadVoices, 500);
+  setTimeout(loadVoices, 1500);
+}
+
+function speakTranslated(){
+  const text = document.getElementById('translated').value;
+  if(!text) return alert('ترجم أولا');
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  const voices = speechSynthesis.getVoices();
+  const idx = document.getElementById('voiceSelect').value;
+  if(voices[idx]) u.voice = voices[idx];
+  const lang = document.getElementById('lang').value;
+  const map = {'English':'en-US','French':'fr-FR','Spanish':'es-ES','Arabic':'ar-SA','Darija':'ar-MA'};
+  u.lang = map[lang] || 'en-US';
+  u.rate = parseFloat(document.getElementById('rate').value);
+  u.pitch = parseFloat(document.getElementById('pitch').value);
+  speechSynthesis.speak(u);
+}
+
+let recorder, chunks=[];
+async function startRec(){
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    recorder = new MediaRecorder(stream);
+    chunks = [];
+    recorder.ondataavailable = e=>chunks.push(e.data);
+    recorder.onstop = ()=>{
+      const blob = new Blob(chunks,{type:'audio/webm'});
+      document.getElementById('myAudio').src = URL.createObjectURL(blob);
+      document.getElementById('recMsg').innerText = '✅ تم التسجيل';
+    };
+    recorder.start();
+    document.getElementById('recMsg').innerText = '🔴 جاري التسجيل...';
+  }catch(e){ document.getElementById('recMsg').innerText = '❌ الميكرو مرفوض: '+e.message; }
+}
+function stopRec(){ if(recorder) recorder.stop(); }
 </script>
 </body>
 </html>
