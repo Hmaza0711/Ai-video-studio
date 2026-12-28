@@ -31,21 +31,12 @@ export default async function handler(req, res) {
       if (!id) return res.status(400).json({ error: 'رابط يوتيوب غالط' });
 
       try {
-        const r1 = await fetch(`https://youtube-transcript.ai/transcript/${id}.txt`);
-        if (r1.ok) {
-          const t1 = await r1.text();
-          const clean1 = t1.replace(/\s+/g, ' ').trim();
-          if (clean1.length > 20) return res.status(200).json({ success: true, transcript: clean1 });
-        }
-      } catch(e) {}
-
-      try {
         const url = encodeURIComponent(`https://www.youtube.com/watch?v=${id}`);
-        const r2 = await fetch(`https://youtubetextconverter.com/api/public/v1/transcript?url=${url}&format=txt`);
-        if (r2.ok) {
-          const t2 = await r2.text();
-          const clean2 = t2.replace(/\s+/g, ' ').trim();
-          if (clean2.length > 20) return res.status(200).json({ success: true, transcript: clean2 });
+        const r = await fetch(`https://youtubetextconverter.com/api/public/v1/transcript?url=${url}&format=txt`);
+        if (r.ok) {
+          const t = await r.text();
+          const clean = t.replace(/\s+/g, ' ').trim();
+          if (clean.length > 20) return res.status(200).json({ success: true, transcript: clean });
         }
       } catch(e) {}
 
